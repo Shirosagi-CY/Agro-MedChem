@@ -1,0 +1,12 @@
+* text=auto
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.svg text eol=lf
+*.tsv text eol=crlf
+*.xlsx binary
+*.png binary
+*.pdf binary

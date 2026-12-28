@@ -1,0 +1,250 @@
+{
+  "widthMM": 210,
+  "dpi": 300,
+  "notes": [],
+  "figures": [
+    {
+      "id": "01-inhibition",
+      "source": "模拟数据",
+      "name": "示例甲",
+      "title": "B.c inhibition (simulated)",
+      "fungusMode": "abbr",
+      "fungusLabel": "B.c",
+      "series": [
+        {
+          "name": "A1",
+          "label": "2a",
+          "shown": true,
+          "color": "#89A6BB"
+        },
+        {
+          "name": "A2",
+          "label": "2b",
+          "shown": true,
+          "color": "#89A6BB"
+        },
+        {
+          "name": "A3",
+          "label": "2c",
+          "shown": true,
+          "color": "#89A6BB"
+        },
+        {
+          "name": "A4",
+          "label": "2d",
+          "shown": true,
+          "color": "#89A6BB"
+        },
+        {
+          "name": "A5",
+          "label": "2e",
+          "shown": true,
+          "color": "#89A6BB"
+        }
+      ]
+    },
+    {
+      "id": "02-fit",
+      "source": "模拟数据",
+      "name": "示例甲 / A1",
+      "compound": "A1",
+      "fungus": "示例甲",
+      "title": "B.c / 2a   EC50 regression",
+      "method": "linear",
+      "r2": 0.9749224812895056,
+      "fungusMode": "abbr",
+      "fungusLabel": "B.c",
+      "unit": "μM",
+      "n": 21,
+      "ec50": 8.254110670115507,
+      "lower": 7.417129475800226,
+      "upper": 9.18896840986767,
+      "slope": 5.259719483571657,
+      "intercept": 0.17857142857142883,
+      "series": [
+        {
+          "name": "1",
+          "label": "1",
+          "shown": true,
+          "color": "#454B87"
+        },
+        {
+          "name": "2",
+          "label": "2",
+          "shown": true,
+          "color": "#B33422"
+        },
+        {
+          "name": "4",
+          "label": "4",
+          "shown": true,
+          "color": "#5B7314"
+        },
+        {
+          "name": "8",
+          "label": "8",
+          "shown": true,
+          "color": "#E09C1B"
+        },
+        {
+          "name": "16",
+          "label": "16",
+          "shown": true,
+          "color": "#89A6BB"
+        },
+        {
+          "name": "32",
+          "label": "32",
+          "shown": true,
+          "color": "#D9700E"
+        },
+        {
+          "name": "64",
+          "label": "64",
+          "shown": true,
+          "color": "#EEBE04"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "03-profile",
+      "source": "模拟数据",
+      "name": "跨真菌抑制率（模拟数据）",
+      "title": "Growth inhibition (%) (simulated)",
+      "fungusMode": "abbr",
+      "series": [
+        {
+          "name": "A1",
+          "label": "2a",
+          "shown": true,
+          "color": "#454B87"
+        },
+        {
+          "name": "A2",
+          "label": "2b",
+          "shown": true,
+          "color": "#B33422"
+        },
+        {
+          "name": "A3",
+          "label": "2c",
+          "shown": true,
+          "color": "#5B7314"
+        }
+      ],
+      "fungi": [
+        {
+          "name": "示例甲",
+          "label": "B.c",
+          "selected": true
+        },
+        {
+          "name": "示例乙",
+          "label": "A.b",
+          "selected": true
+        },
+        {
+          "name": "示例丙",
+          "label": "I.p",
+          "selected": true
+        },
+        {
+          "name": "示例丁",
+          "label": "D.l",
+          "selected": true
+        },
+        {
+          "name": "示例戊",
+          "label": "E.f",
+          "selected": true
+        }
+      ],
+      "omitted": []
+    },
+    {
+      "id": "04-ec50",
+      "source": "模拟数据",
+      "name": "示例甲",
+      "fungus": "示例甲",
+      "title": "B.c   EC50",
+      "fungusMode": "abbr",
+      "fungusLabel": "B.c",
+      "series": [
+        {
+          "name": "A1",
+          "label": "2a",
+          "shown": true,
+          "color": "#454B87",
+          "method": "linear",
+          "r2": 0.9749224812895056,
+          "warning": ""
+        },
+        {
+          "name": "A2",
+          "label": "2b",
+          "shown": true,
+          "color": "#454B87",
+          "method": "linear",
+          "r2": 0.9544384157276783,
+          "warning": ""
+        }
+      ],
+      "pending": false
+    },
+    {
+      "id": "05-dose",
+      "source": "模拟数据",
+      "name": "示例甲 / A1",
+      "compound": "A1",
+      "fungus": "示例甲",
+      "title": "B.c / 2a   Inhibition by concentration (μM)",
+      "fungusMode": "abbr",
+      "fungusLabel": "B.c",
+      "series": [
+        {
+          "name": "1",
+          "label": "1",
+          "shown": true,
+          "color": "#5B7314"
+        },
+        {
+          "name": "2",
+          "label": "2",
+          "shown": true,
+          "color": "#5B7314"
+        },
+        {
+          "name": "4",
+          "label": "4",
+          "shown": true,
+          "color": "#5B7314"
+        },
+        {
+          "name": "8",
+          "label": "8",
+          "shown": true,
+          "color": "#5B7314"
+        },
+        {
+          "name": "16",
+          "label": "16",
+          "shown": true,
+          "color": "#5B7314"
+        },
+        {
+          "name": "32",
+          "label": "32",
+          "shown": true,
+          "color": "#5B7314"
+        },
+        {
+          "name": "64",
+          "label": "64",
+          "shown": true,
+          "color": "#5B7314"
+        }
+      ]
+    }
+  ]
+}

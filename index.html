@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验数据工作台 · 2.2 操作图解</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173643;background:#f5f8f7;font:16px/1.75 Arial,"Microsoft YaHei",sans-serif}
+main,header{width:min(1256px,93%);margin:auto}header{padding:28px 0 16px}header div,nav,.inline,footer{display:flex;align-items:center;gap:9px 18px;flex-wrap:wrap}
+header div{justify-content:space-between;color:#116962;font-weight:bold;font-size:13px;letter-spacing:1px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.2vw,41px);letter-spacing:-.7px;margin:16px 0 4px;line-height:1.3}h2{font-size:24px;line-height:1.4}h3{font-size:18px}p{margin:10px 0}a{color:#09645c;text-underline-offset:4px;text-decoration-color:#88bdb5}a:hover{color:#902d0e}
+nav{margin-top:17px;font-size:14px}nav a{text-decoration:none;color:#115957;font-weight:bold}nav a:first-child{background:#09675f;color:white;padding:6px 16px;border-radius:6px}
+#steps{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 14px}button{font:inherit;cursor:pointer;color:#335761;background:none;padding:9px 15px;border-radius:5px;border:1px solid #ccdcda;font-size:15px;font-weight:bold}button.active{background:#173d45;color:white;border-color:#173d45}button:hover{border-color:#0a7769}
+section{border:1px solid #d2e1df;background:white;border-radius:12px;margin-bottom:20px;padding:22px;display:grid;grid-template-columns:minmax(250px,28%) 1fr;align-items:start;gap:24px}section[hidden]{display:none}article{padding:4px 2px}article b{color:#02665b}
+figure{margin:0;min-width:0}figure+figure{margin-top:20px}figcaption,.sub,footer{font-size:14px;color:#4b656e}figcaption{margin:7px 0}img{display:block;max-width:100%;height:auto;margin:auto;border:1px solid #d8e6e3;border-radius:5px}figure img:hover{box-shadow:0 0 0 2px #5c9e98}
+aside{background:#eff8f5;border-left:3px solid #2f837a;margin:16px 0;padding:12px 14px;font-size:15px}kbd,code{font:14px Consolas,monospace;padding:1px 4px;background:#edf3f2;border-radius:3px}i{font:italic 19px "Times New Roman",serif}footer{border-top:1px solid #cadbd8;padding:15px 0 32px;justify-content:space-between}
+@media (max-width:800px){section{grid-template-columns:minmax(0,1fr);padding:16px;gap:6px}button{font-size:14px;padding:6px 9px}nav{gap:9px 13px}}
+@media print{body{background:white;font-size:13px}section,section[hidden]{display:block;break-before:page;border:0;padding:0}section:first-of-type{break-before:auto}figure{break-inside:avoid}img{max-height:43vh}nav,#steps{display:none}}
+</style></head>
+<body>
+<header>
+<div><span>AGRO &nbsp; / &nbsp; MEDCHEM &nbsp; · &nbsp; 工作台 2.2</span><span>学生操作图解 &nbsp; / &nbsp; 模拟数据</span></div>
+<h1>从 Excel 读数到抑制率与 EC50</h1>
+<p>解压后双击 <code>Start-Lab.cmd</code>，登录并进入自己的课题。打开「实验数据」，用「模拟示例」练习，正式记录从「新建」开始。</p>
+<nav><a href="examples/figures/preview.html">体验绘图与图签切换 ↗</a><a href="examples/inhibition-template.xlsx" download>初筛模板</a><a href="examples/template.xlsx" download>直径模板</a><a href="examples/demo.xlsx" download>直径示例</a><a href="examples/labels.tsv" download>真菌标签示例</a><a href="docs/Agro-MedChem-2.2-Manual-zh.pdf">完整手册 · 62 页</a></nav>
+</header>
+<main><div id="steps" aria-label="操作步骤"></div>
+<section id="entry" data-label="01　从 Excel 粘贴">
+<article><h2>选择起始格，粘贴一整块</h2>
+<p>用「EC50 · 直径」举例。先选真菌，把 CK 的读数横向粘贴到浅黄色区域。下方从编号列开始，依次粘贴<b>编号、浓度、各次直径</b>。只补读数时点第三列。</p>
+<p>在 Excel 按 <kbd>Ctrl+C</kbd>，回到工作台按 <kbd>Ctrl+V</kbd>。不要带表头、单位和结果列。空白表示缺测，零值填 0。带前导零的编号在 Excel 中应设成文本。</p>
+<aside>同一编号的各浓度使用同一底色，编号交界处有分隔线。示例中第 7 行是 A1 的最后一个浓度，第 8 行开始是 A2。</aside>
+<p>两种 EC50 表默认显示三次重复，粘贴更多值会自动展开到六列。「＋ 重复」也能手动展开。初筛支持二至三次处理读数。</p>
+</article><div>
+<figure><img src="screens/linear.png" alt="实验数据页中的真菌标签、CK、分组底色和直线拟合"><figcaption>01a　点图看原图。平均抑制率和 SD 是只读列，选中一行可在底部查看逐次结果。</figcaption></figure>
+<figure><img src="screens/paste-check.png" alt="跨两个编号粘贴的确认提示"><figcaption>01b　跨编号补录读数或覆盖已有值时，先核对起点、行列数和编号。整次操作可用 Ctrl+Z 撤销。</figcaption></figure>
+</div></section>
+<section id="ck" data-label="02　核对不同真菌的 CK">
+<article><h2>一页一种真菌</h2>
+<p>新建「抑制率初筛」，填写本区的 CK 和处理读数。试验另一种真菌时选择「＋ 真菌」。若两页编号相同，用「复制编号」新建另一页，EC50 表还会复制浓度。<b>本区 CK 和处理读数需独立填写。</b></p>
+<aside>在下方的「核对明细」中，编号 001 在两个区的读数都是 12、13、11。示例甲的 CK 均值为 60，平均抑制率为 80%。示例乙为 40，平均抑制率为 70%。</aside>
+<p>初筛使用 (CK 均值 − 读数) / CK 均值。直径表分母改成 CK 均值减去初始直径。表中保留负值便于核查，横线表示缺测。</p>
+<p>初筛表各区共用同一种读数单位。旧模板没有单位时请按提示核对，改选单位不会换算原始值。</p></article><div>
+<figure><img src="screens/screen.png" alt="初筛的两个真菌页和独立 CK"><figcaption>02a　上方为本区 CK，右方可核查选中编号的读数和逐次抑制率。</figcaption></figure>
+<figure><img src="screens/matrix.png" alt="多真菌抑制率横向比较"><figcaption>02b　点「核对明细」按编号横向比较。结果为均值 ± 样本标准差。</figcaption></figure>
+</div></section>
+<section id="fit" data-label="03　选择拟合方法">
+<article><h2>先核对读数，再看曲线</h2>
+<p>在右侧选择化合物，指定直线法或 S 型四参数逻辑曲线，点「拟合」。默认只拟合当前组合，可勾选「全部组合」。结果包括 EC50、95% 置信区间和 R²。直线法另列方程。</p>
+<aside>示例甲的 A1 使用相同的读数，直线法得到 8.254 μM，S 型得到 8.095 μM。两个数值仅用于演示界面。方法应按数据和预定分析方案选择。</aside>
+<p>R² 低于 0.90 时慎用，低于 0.80 时建议补充或重复测定。拟合时还应核查数据是否覆盖 50% 抑制水平及区间是否可靠。</p>
+<p>已有逐次抑制率时选「EC50 · 已有抑制率」。50 和 50% 都表示 50%，0.5 表示 0.5%。不要把汇总均值粘成多次重复。</p>
+</article><div>
+<figure><img src="screens/sigmoid.png" alt="S 型四参数曲线及置信区间"><figcaption>03a　S 型取绝对抑制率 50% 对应的浓度。横坐标是浓度的常用对数。</figcaption></figure>
+<figure><img src="screens/rates.png" alt="已有抑制率模式表格与直线预览"><figcaption>03b　已有抑制率表无需另填 CK。直线方程的 Y 为抑制率比例乘以 10，图的纵轴按百分数显示。</figcaption></figure>
+</div></section>
+<section id="revise" data-label="04　修改与联动更新">
+<article><h2>更正读数后复核结果</h2>
+<p>双击或按 F2 编辑。Enter 向下提交，Tab 向右，Esc 放弃当前输入。按 Ctrl+D 可在选区内向下填充首行，Ctrl+Z 撤销，Ctrl+Y 重做。</p>
+<p>更改本区 CK 会重新计算本区内各化合物。更改一个读数时，核对该行的平均抑制率和 SD。<b>原始数据改变后，旧拟合不能用来归档新数据。</b></p>
+<aside>模拟示例中将 A1 第 4 行的第二个读数从 30 改为 31.5，平均抑制率从 50.00% 变为 49.17%。点「拟合」或勾选「自动重拟合」。</aside>
+<p>输入错误会提示核对。粘贴错误会取消整次粘贴，失焦时未通过检查的手输值保留在草稿里，修正后可继续。</p></article><div>
+<figure><img src="screens/stale.png" alt="更正读数后清除先前的拟合结果"><figcaption>04a　默认先更新读数统计，等待重新拟合。</figcaption></figure>
+<figure><img src="screens/second.png" alt="切换到另一真菌后更新结果"><figcaption>04b　切换真菌标签页可核对另一页的 CK、化合物和拟合状态。</figcaption></figure>
+</div></section>
+<section id="names" data-label="05　真菌与化合物名称">
+<article><h2>在当前课题登记名称</h2>
+<p>在「名称管理 → 真菌标签」输入中文名和核实过的拉丁名。工作台建议缩写，例如 <i>Botanica clara</i> 对应 <i>B.c</i>。缩写重复时可手动区分。点「写入列表」后再点「保存到课题」。</p>
+<p>「批量粘贴」接受两列或三列。录入时选中文名，旁边显示拉丁名与缩写。图签默认使用缩写，可切换为拉丁名或中文名。拉丁名和缩写以 Times New Roman 斜体显示。</p>
+<aside>示例名称是虚构的排版样本。软件不会根据中文名联网推断物种，使用前请核对拼写。</aside>
+<p>「通用名称」可填写蛋白质名称和原编号对应的化合物显示名。分子对接、DFT 和动力学可以分别指定，留空沿用通用设置。任务详情与归档日志使用提交时的名称，原始编号、SMILES 和拓扑保持不变。</p></article><div>
+<figure><img src="screens/labels.png" alt="真菌名称的三列登记和默认图签"><figcaption>05a　同一课题的多份记录可复用这一组名称。</figcaption></figure>
+<figure><img src="screens/md.png" alt="动力学任务蛋白质名称与编号别名"><figcaption>05b　示例把 A1、A2 在动力学任务中显示为 R-Pyd、S-Pyd，仅展示命名功能。</figcaption></figure>
+</div></section>
+<section id="save" data-label="06　保存、归档与出图">
+<article><h2>保留原始记录和分析版本</h2>
+<p>提交修改后，草稿自动保存到当前课题。也可按 Ctrl+S。点「打开 / 历史」继续编辑，或与前一版本比较。学生的未提交草稿仅自己可见。</p>
+<p>用「导出原表」另存 Excel 副本。完成核对和拟合后点「分析并归档」，在「资料与结果」查看表格和图片。已提交的版本可供教师核查。再次打开旧版本会创建副本。</p>
+<aside>本页的绘图示例使用另外一组模拟数据。打开<a href="examples/figures/preview.html">离线绘图示例</a>可选择显示项目和真菌图签。横纵坐标、刻度和误差棒固定为黑色。</aside>
+<p class="inline"><a href="examples/figures/01-inhibition-vertical.svg">柱状图 SVG</a><a href="examples/figures/01-inhibition-vertical.png">PNG</a><a href="examples/zh.png">中文名示例</a></p>
+</article><div>
+<figure><img src="screens/versions.png" alt="已归档版本与未提交的草稿"><figcaption>06a　通过实验名称、表号和版本确认数据来源。</figcaption></figure>
+<figure><img src="examples/latin.png" alt="拉丁名斜体的多种真菌雷达图示例"><figcaption>06b　使用拉丁名的雷达图。<a href="examples/figures/03-profile-radar.png">查看同组缩写图</a>。</figcaption></figure>
+</div></section>
+<footer><span>界面为 Windows 桌面工作台实测截图，演示课题与示例数据仅供练习。</span><span><a href="agro-medchem/references/setup-runtime.md">环境配置</a>　<a href="agro-medchem/references/data-grid.md">快捷键说明</a></span></footer>
+</main>
+<script>
+const steps=document.querySelector('#steps'),pages=[...document.querySelectorAll('section')];
+for(const page of pages){
+ const b=document.createElement('button');b.textContent=page.dataset.label;b.setAttribute('aria-controls',page.id);
+ b.addEventListener('click',()=>{location.hash='step-'+page.id});steps.appendChild(b);
+}
+function show(){let id=location.hash.slice(6);if(!pages.some(p=>p.id===id))id=pages[0].id;
+ pages.forEach((p,i)=>{const on=p.id===id,b=steps.children[i];p.hidden=!on;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})}
+addEventListener('hashchange',show);show();
+for(const img of document.images){const a=document.createElement('a');a.href=img.src;a.target='_blank';a.rel='noopener';a.title='打开原图';img.before(a);a.appendChild(img)}
+</script>
+</body></html>

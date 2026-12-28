@@ -1,0 +1,36 @@
+# Paths are relative to the project working directory. Only the run action launches searches.
+inputs:
+  p12_batch: P12-Vina
+  p11_root: P11-Windows
+  ligands: [R-Pyd, S-Pyd]
+  receptor: P13-Vina/3ABV
+  receptor_id: 3ABV
+scheduling:
+  max_processes: 4
+  cpu_budget: 8
+  max_active_ligands: 4
+  retries_on_transient_failure: 1
+engines:
+  vina:
+    enabled: true
+    seeds: [20261, 20262, 20263]
+    exhaustiveness: 20
+    cpu: 2
+    num_modes: 9
+    energy_range: 10
+selection:
+  top: 5
+  rank_by: energy
+  key_residues: ["D:91", "B:216", "C:42"]
+  required_hbond_residues: []
+  min_hbonds: 0
+  max_distance_A: {}
+  max_delta_kcal: null
+  support_window_kcal: 2.0
+  cluster_rmsd_A: 2.0
+  boundary_warning_A: 1.0
+  heavy_clash_ratio: 0.65
+  contact_A: 4.0
+  donor_acceptor_A: 3.5
+  hydrogen_acceptor_A: 2.5
+  min_DHA_deg: 120

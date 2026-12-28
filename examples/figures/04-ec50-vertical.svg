@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="121.35556mm" viewBox="0 0 595.2755905511812 344" font-family="Arial" stroke-width="1">
+<rect x="0" y="0" width="595.2755905511812" height="344" fill="#ffffff"/>
+<text x="53" y="19" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="15" font-weight="normal" text-anchor="start" dy="0.34em" fill="#000000">B.c</text>
+<text x="78.86999969482422" y="19" font-family="Arial" font-size="15" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">EC50</text>
+<line x1="51" y1="258.94681714585187" x2="53" y2="258.94681714585187" stroke="#000000" stroke-width="1"/>
+<line x1="51" y1="198.84045143755566" x2="53" y2="198.84045143755566" stroke="#000000" stroke-width="1"/>
+<line x1="51" y1="138.73408572925942" x2="53" y2="138.73408572925942" stroke="#000000" stroke-width="1"/>
+<line x1="49" y1="289" x2="53" y2="289" stroke="#000000" stroke-width="1"/>
+<text x="45" y="289" font-family="Arial" font-size="10" font-weight="normal" text-anchor="end" dy="0.34em" fill="#000000">0</text>
+<line x1="49" y1="228.89363429170376" x2="53" y2="228.89363429170376" stroke="#000000" stroke-width="1"/>
+<text x="45" y="228.89363429170376" font-family="Arial" font-size="10" font-weight="normal" text-anchor="end" dy="0.34em" fill="#000000">5</text>
+<line x1="49" y1="168.78726858340752" x2="53" y2="168.78726858340752" stroke="#000000" stroke-width="1"/>
+<text x="45" y="168.78726858340752" font-family="Arial" font-size="10" font-weight="normal" text-anchor="end" dy="0.34em" fill="#000000">10</text>
+<line x1="49" y1="108.68090287511131" x2="53" y2="108.68090287511131" stroke="#000000" stroke-width="1"/>
+<text x="45" y="108.68090287511131" font-family="Arial" font-size="10" font-weight="normal" text-anchor="end" dy="0.34em" fill="#000000">15</text>
+<line x1="53" y1="61" x2="53" y2="289" stroke="#000000" stroke-width="1"/>
+<text x="15" y="176.5" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" dy="0.34em" fill="#000000" transform="rotate(-90 15 176.5)">EC50 (μM)</text>
+<rect x="165.8188976377953" y="189.77508109305745" width="37" height="99.22491890694255" fill="#454B87"/>
+<text x="184.3188976377953" y="303" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle" dy="0.34em" fill="#000000">2a</text>
+<line x1="184.3188976377953" y1="199.83666064435363" x2="184.3188976377953" y2="178.5369008549025" stroke="#000000" stroke-width="1"/>
+<line x1="179.3188976377953" y1="199.83666064435363" x2="189.3188976377953" y2="199.83666064435363" stroke="#000000" stroke-width="1"/>
+<line x1="179.3188976377953" y1="178.5369008549025" x2="189.3188976377953" y2="178.5369008549025" stroke="#000000" stroke-width="1"/>
+<rect x="170.17889729447253" y="163.0369008549025" width="28.280000686645508" height="11" fill="#ffffff"/>
+<text x="184.3188976377953" y="168.5369008549025" font-family="Arial" font-size="10.5" font-weight="bold" text-anchor="middle" dy="0.34em" fill="#000000">8.254</text>
+<rect x="428.45669291338584" y="99.85787778693086" width="37" height="189.14212221306914" fill="#454B87"/>
+<text x="446.95669291338584" y="303" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle" dy="0.34em" fill="#000000">2b</text>
+<line x1="446.95669291338584" y1="127.1747548624657" x2="446.95669291338584" y2="64" stroke="#000000" stroke-width="1"/>
+<line x1="441.95669291338584" y1="127.1747548624657" x2="451.95669291338584" y2="127.1747548624657" stroke="#000000" stroke-width="1"/>
+<line x1="441.95669291338584" y1="64" x2="451.95669291338584" y2="64" stroke="#000000" stroke-width="1"/>
+<rect x="429.89669344744345" y="48.5" width="34.119998931884766" height="11" fill="#ffffff"/>
+<text x="446.95669291338584" y="54" font-family="Arial" font-size="10.5" font-weight="bold" text-anchor="middle" dy="0.34em" fill="#000000">15.734</text>
+<line x1="53" y1="289" x2="578.2755905511812" y2="289" stroke="#000000" stroke-width="1"/>
+<line x1="17" y1="317" x2="578.2755905511812" y2="317" stroke="#E0E7E9" stroke-width="1"/>
+<text x="17" y="330" font-family="Arial" font-size="9" font-weight="normal" text-anchor="start" dy="0.34em" fill="#48616B">Error bars show 95% confidence intervals.</text>
+</svg>

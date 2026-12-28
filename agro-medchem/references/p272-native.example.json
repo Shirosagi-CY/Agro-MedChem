@@ -1,0 +1,29 @@
+{
+  "schema": "agro-3abv-native-eq-272-1",
+  "member": "R-Pyd",
+  "route": "standard",
+  "paths": {
+    "job": "P15/qm",
+    "pdb": "protein/3ABV.pdb",
+    "previous": "P2/ligands",
+    "draft": "P222/ligands",
+    "probe": "P23/pyd",
+    "dry": "P24/dry",
+    "wet": "P243/wet",
+    "audit": "formal/rebuild/audit",
+    "repaired": "formal/rebuild/repaired",
+    "stages": "formal/rebuild/stages",
+    "prepared": "formal/prepared",
+    "analysis": "formal/analysis",
+    "review": "formal/review.json",
+    "em": "formal/em"
+  },
+  "protocol": "formal/R-Pyd/NVT/protocol.json",
+  "seeds": "formal/R-Pyd/NVT/seeds.json",
+  "runs": {
+    "NVT": "formal/R-Pyd/NVT/run",
+    "NPT1": "formal/R-Pyd/NPT1/run",
+    "NPT2": "formal/R-Pyd/NPT2/run",
+    "NPT3": "formal/R-Pyd/NPT3/run"
+  }
+}

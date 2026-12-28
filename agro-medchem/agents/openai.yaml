@@ -1,0 +1,4 @@
+interface:
+  display_name: "农药与药物化学科研助手"
+  short_description: "课题对话、菌盘直径与 EC50、结构卡、科研绘图与计算归档"
+  default_prompt: "用 $agro-medchem 处理我的实验或计算数据，按需出表绘图，核对编号、结构和手性，并按我选择的层次讨论构效关系与计算证据。" 

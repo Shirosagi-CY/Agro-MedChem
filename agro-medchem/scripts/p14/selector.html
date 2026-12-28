@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>对接构象筛选 · P1.4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:#193146;background:#f2f5f8}
+main{max-width:1400px;margin:auto;padding:24px 32px}a{color:#006c67;text-decoration:underline;text-underline-offset:3px}
+header,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,.note{color:#516879;font-size:13px}h1,h2,p{margin:0}h1{font-size:27px;letter-spacing:1px}h2{font-size:17px}
+nav,.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px auto}
+nav button{text-align:left;padding:14px 16px;white-space:normal;color:#26465b}nav strong{display:block;font-size:17px}
+nav button.active{border:1px solid #137770;box-shadow:inset 0 -3px #137770;background:#ecfaf6;color:#075c57}
+section{padding:18px 20px;background:white;border:1px solid #d7e1e9;border-radius:12px;margin:14px 0}
+button,select,input{background:white;border:1px solid #bfced8;border-radius:6px;padding:8px 11px;font:inherit;color:inherit}
+button,select{cursor:pointer}button:hover,button:focus{border-color:#007369;background:#f2faf9}
+button.primary{background:#106a63;color:white;border-color:#106a63}button:disabled{opacity:.50;cursor:auto}
+.filters{margin:10px 0}.filters input,.filters select{width:100%;margin-top:4px}label{color:#334f62;font-size:13px}
+#err{color:#a4310e}#picked{color:#006c67;font-weight:600;overflow-wrap:anywhere}.scroll{overflow:auto;margin:12px -6px 6px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e9ef}th{color:#4a6376;background:#f4f7fa;font-weight:500}
+td b{font-size:15px}tr:hover td{background:#f8fafb}.tag{border-radius:4px;background:#e5f4f1;color:#07645e;padding:2px 5px}
+.warn{background:#fff2db;color:#834007}.picked{background:#eefaf7}td button{padding:4px 9px}
+details{white-space:normal;max-width:280px}summary{cursor:pointer;white-space:nowrap;color:#006c67}
+footer{padding:4px 0 18px}#stats{font-size:14px;color:#0f6b65}#downloads{display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:870px){nav,.filters{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:14px}section{padding:12px}h1{font-size:22px}nav button{padding:9px}nav strong{font-size:14px}}
+@media(max-width:450px){.filters{grid-template-columns:1fr}nav{gap:6px}small{font-size:12px}}
+</style></head><body><main>
+<header><div><small>AGRO-MEDCHEM　/　P1.4</small><h1 id="title"></h1><p class="note" id="intro"></p></div>
+<div id="downloads"><a href="shortlist.csv">初始候选表</a><a href="all_poses.csv">全部姿势</a><a href="energy_top.csv">未加相互作用条件的能量对照</a><a href="../hbonds.csv">氢键明细</a><a href="../review.csv">复核清单</a></div></header>
+<nav id="tabs"></nav>
+<section>
+<div class="flex"><h2>筛选条件</h2><button id="reset">恢复初始条件</button></div>
+<div class="filters" id="filters">
+<label>优先排序<select id="rank"><option value="energy">对接分数从低到高</option><option value="hbonds">总氢键数从多到少</option><option value="key_hbonds">关键残基氢键数从多到少</option><option value="distance">平均最近距离从小到大</option></select></label>
+<label>关键残基 · 用空格分隔<input id="key" placeholder="B:173 D:91"></label>
+<label>要求均形成氢键的残基<input id="required" placeholder="例如 B:173"></label>
+<label>各残基距离上限 / Å<input id="limits" placeholder="例如 D:91=3.5 B:173=4"></label>
+<label>最少氢键数<input type="number" id="min" min="0" step="1"></label>
+<label>距本组最低分上限 / kcal/mol<input type="number" id="delta" min="0" step="any" placeholder="不限"></label>
+<label>显示范围<select id="mode"><option value="rep">每簇取一个 · 按上限显示</option><option value="all">全部合格姿势</option><option value="review">仅看待复核姿势</option></select></label>
+<label>候选数量上限<input type="number" id="top" min="1" step="1"></label>
+</div><p class="note" id="rules"></p><p id="err" role="alert"></p>
+</section>
+<section><div class="flex"><h2 id="group"></h2><strong id="stats"></strong></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<p id="hint" class="note"></p></section>
+<section><div class="flex"><div><h2>手动选择</h2><p id="picked"></p></div><div><button id="clear">清空</button> <button class="primary" id="download">下载选择 JSON</button></div></div>
+<p class="note">每个配体最多保留一个姿势，切换配体时保留已选项。下载后用 export --preview 打包复核，确认时使用 export。刷新页面会清空选择。</p></section>
+<footer class="note" id="foot"></footer>
+</main>
+<script type="application/json" id="data">/*payload*/</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent),o=data.opts,all=data.poses;
+const txt=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const engine=x=>'Vina',fmt=(v,n=2)=>v==null?'—':v.toFixed(n);
+const keys=Object.keys(data.names),idx=new Map(keys.map((s,i)=>[s,i])),picks=new Map();
+const res=k=>txt(k)+' '+txt(data.names[k]),group=r=>r.lid+'-'+r.engine;
+const tabs=[...new Set(all.map(group))].sort();let tab=tabs[0];
+$('title').textContent=data.receptor+'　对接构象筛选';
+$('intro').textContent=all.length+' 个姿势　·　'+all.filter(p=>p.status==='PASS').length+' 个通过质检　·　'+data.errors.length+' 个错误　·　全氢恢复后未优化';
+$('rules').textContent='距离取配体与残基之间最近的重原子对。多残基按最近距离的均值排序。氢键要求 D–A ≤ '+o.donor_acceptor_A+' Å、H–A ≤ '+o.hydrogen_acceptor_A+' Å、D–H–A ≥ '+o.min_DHA_deg+'°。';
+$('foot').textContent='分数单位为 kcal/mol。支持数按 Vina 独立种子计，分母为质检合格的种子数。电荷状态以 pose.json 为准。';
+function values(id){return $(id).value.trim().split(/[\s,，]+/).filter(Boolean)}
+function reset(){
+ $('rank').value=o.rank_by;$('key').value=o.key_residues.join(' ');$('required').value=o.required_hbond_residues.join(' ');
+ $('limits').value=Object.entries(o.max_distance_A).map(a=>a.join('=')).join(' ');
+ $('min').value=o.min_hbonds;$('delta').value=o.max_delta_kcal??'';$('mode').value='rep';$('top').value=o.top;draw();
+}
+function draw(){
+ $('tabs').innerHTML=tabs.map(k=>{const list=all.filter(p=>group(p)===k),p=list[0],good=list.filter(x=>x.status==='PASS');
+ return '<button class="'+(tab===k?'active':'')+'" data-tab="'+k+'"><strong>'+txt(p.ligand)+' · '+engine(p.engine)+'</strong><small>合格 '+good.length+' / '+list.length+'　最低分 '+(good.length?fmt(Math.min(...good.map(x=>x.score))):'—')+'</small></button>'}).join('');
+ $('picked').textContent=[...picks.values()].map(p=>p.ligand+'　'+p.id).join('　·　')||'尚未选定姿势';
+ $('download').disabled=!picks.size;
+ $('err').textContent='';$('body').innerHTML='';$('head').innerHTML='';$('stats').textContent='';$('hint').textContent='';
+ const list=all.filter(p=>group(p)===tab);if(!list.length){$('group').textContent='暂无可解析姿势，请检查任务清单';return}
+ $('group').textContent=list[0].ligand+' · '+engine(list[0].engine);
+ const fail=s=>{$('err').textContent=s},ranking=$('rank').value,review=$('mode').value==='review';
+ const key=[...new Set(values('key'))],required=values('required'),limits=new Map();
+ for(const entry of values('limits')){
+ const a=entry.split('=');if(a.length!==2||!a[1]||!Number.isFinite(+a[1])||+a[1]<0||limits.has(a[0]))return fail('请按 B:173=3.5 的格式填写，每个残基只设一次上限。');
+ limits.set(a[0],+a[1]);}
+ const show=[...new Set([...key,...required,...limits.keys()])];
+ for(const s of show)if(!idx.has(s))return fail('找不到残基 '+s+'，请核对链和编号。');
+ if(!key.length&&['distance','key_hbonds'].includes(ranking))return fail('请先填写参与排序的关键残基。');
+ if(['delta','min','top'].some(k=>!$(k).checkValidity())||!$('top').value||!$('min').value)return fail('请检查候选数量和筛选范围。');
+ const upper=$('delta').value===''?Infinity:+$('delta').value;
+ let matches=[];
+ for(const p of list){
+ if((p.status==='PASS')===review)continue;
+ const hb=(p.hbonds||[]).map(b=>b.residue),d=k=>p.distances?.[idx.get(k)]??Infinity;
+ if(!review&&(p.delta>upper||hb.length<+$('min').value||required.some(s=>!hb.includes(s))||[...limits].some(([k,t])=>d(k)>t)))continue;
+ const kh=hb.filter(k=>key.includes(k)).length,mean=key.reduce((v,k)=>v+d(k),0)/(key.length||1);
+ matches.push({p,kh,value:{energy:0,hbonds:-hb.length,key_hbonds:-kh,distance:mean}[ranking]});}
+ matches.sort((a,b)=>a.value-b.value||a.p.score-b.p.score||(a.p.id<b.p.id?-1:1));
+ const seen=new Set(),reps=matches.filter(({p})=>!seen.has(p.cluster)&&seen.add(p.cluster));
+ let visible=$('mode').value==='rep'?reps.slice(0,+$('top').value):matches;
+ $('stats').textContent=review?matches.length+' 个待复核':matches.length+' 个符合条件　·　'+reps.length+' 个簇　·　显示 '+visible.length+' 个';
+ $('head').innerHTML='<tr>'+['姿势 ID / 全氢结构','分数','氢键 / 关键',...show.map(s=>res(s)+' / Å'),'簇 · 支持数','距盒面 / Å','选择'].map(h=>'<th>'+h+'</th>').join('')+'</tr>';
+ $('body').innerHTML=visible.map(({p,kh},i)=>{
+ const chosen=picks.get(p.lid)?.id===p.id,path='../poses/'+p.id+'/',bonds=p.hbonds||[];
+ const detail=bonds.map(b=>res(b.residue)+' '+txt(b.protein_atom)+' ↔ '+txt(b.ligand_atom)+'<br>D–A '+fmt(b.DA_A)+' Å · H–A '+fmt(b.HA_A)+' Å · '+fmt(b.DHA_deg,1)+'°').join('<br>');
+ return '<tr class="'+(chosen?'picked':'')+'"><td>'+ (i+1)+'　'+txt(p.id)+'<br>'+(p.status==='ERROR'?txt(p.reason):'<a href="'+path+'pose.sdf" download>SDF</a>　<a href="'+path+'atoms.csv">原子表</a>'+(p.selected?'　<a download href="selected/'+p.id+'/complex.pdb">复合物</a>':''))+'</td>'+
+ '<td><b>'+fmt(p.score)+'</b></td><td>'+(detail?'<details><summary>'+bonds.length+' / '+kh+' · '+bonds.map(b=>txt(b.residue)).join(' ')+'</summary>'+detail+'</details>':'0 / 0')+'</td>'+
+ show.map(k=>'<td>'+fmt(p.distances?.[idx.get(k)])+'</td>').join('')+
+ '<td>'+(review?txt(p.reason):'<span class="tag">#'+p.cluster+'</span>　'+p.support+'/'+p.valid_units)+'</td>'+
+ '<td><span class="'+(p.boundary?'tag warn':'')+'">'+fmt(p.edge_A)+'</span>'+(p.boundary?'<br>原子 '+p.edge_row+' · '+p.axis:'')+'</td>'+
+ '<td>'+(review?'待复核':'<button data-pose="'+p.id+'" class="'+(chosen?'primary':'')+'">'+(chosen?'取消':'选用')+'</button>')+'</td></tr>'}).join('');
+ $('hint').textContent=review?'复核姿势保留原始结构，无法直接用于导出。':(visible.length?'点击氢键数可展开几何信息。黄色表示原子接近盒面。初始候选另附复合物文件。':'无符合条件的姿势。请检查筛选条件。');
+}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;draw()}};
+$('body').onclick=e=>{const p=all.find(x=>x.id===e.target.dataset.pose);if(p){if(picks.get(p.lid)===p)picks.delete(p.lid);else picks.set(p.lid,p);draw()}};
+$('filters').oninput=draw;$('reset').onclick=reset;$('clear').onclick=()=>{picks.clear();draw()};
+$('download').onclick=()=>{const a=document.createElement('a');a.download='poses.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({dataset:data.dataset,poses:[...picks.values()].map(p=>p.id)},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+reset();
+</script></body></html>

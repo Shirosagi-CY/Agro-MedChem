@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>抑制率、EC50 与计算结果绘图</title>
+<style>
+:root{font:14px Arial,"Microsoft YaHei",sans-serif;color:#192f39;background:#f1f4f5;--main:#096957;--line:#d8e1e4;--sub:#546b74}
+*{box-sizing:border-box}body,p,h1,h2{margin:0}body{min-width:340px}
+button,select,input{font:inherit;color:inherit;border:1px solid #cbd8dc;background:#fff;border-radius:6px;padding:8px 11px;max-width:100%}
+button,select,input[type=checkbox],label{cursor:pointer}
+input[type=checkbox]{accent-color:var(--main);width:16px;height:16px;margin:0 7px 0 0;vertical-align:-3px}
+button:hover:enabled{border-color:var(--main);color:var(--main);background:#edf7f4}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #14947e}
+header{background:#133640;color:white;padding:18px 3vw;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:21px;letter-spacing:.5px}header small{color:#b1d6d3;font-size:12px;display:block;margin-bottom:5px;letter-spacing:1.2px}
+header .actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header button,header select{font-weight:bold;background:#234851;border:1px solid #72959b;color:white}
+header select option{background:white;color:#18313b}#png{background:#c7efe3;color:#104539;border-color:#c7efe3}
+main{max-width:1660px;padding:22px 3vw 30px;margin:auto;display:grid;grid-template-columns:minmax(285px,326px) minmax(0,1fr);gap:22px;align-items:start}
+section,aside{background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 3px #20465805}aside{padding:17px;display:grid;gap:14px}
+aside select,aside input[type=text]{display:block;width:100%;min-width:0}
+h2,.tag{font-weight:700;font-size:14px}.tag{display:block;margin-bottom:7px}
+.sub,small{font-size:12px;line-height:1.65;color:var(--sub)}.line,.tools,.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.line{flex-wrap:wrap}.controls{display:flex;gap:7px}.controls button{flex:1}.controls button[aria-pressed=true]{background:#e6f5ef;color:var(--main);font-weight:bold;border-color:#61a593}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}#chooser{border-top:1px solid var(--line);padding-top:14px}
+#count{color:var(--main);font-weight:bold}.tools{justify-content:flex-start;gap:5px;margin:9px 0 5px}
+.tools button{padding:4px 9px;font-size:12px}.tools small{margin-left:auto}
+#items{max-height:365px;overflow:auto}#items label{min-height:35px;display:grid;grid-template-columns:25px 1fr 100px;align-items:center;gap:3px;border-top:1px solid #eef2f3;font-size:13px}
+#items label span{overflow-wrap:anywhere}#items input[type=text]{font-size:13px;padding:4px 8px;background:#f7fafb;border-color:transparent}
+.top{padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}.top h2{font-size:16px}
+#figure{padding:10px;min-height:250px;display:flex;align-items:center;justify-content:center}
+#figure svg{width:100%;height:auto;display:block}#figure .empty{color:#7f4826;padding:24px;line-height:2}
+#hint{padding:12px 18px;background:#f2f9f7;color:#28574c;border-radius:0 0 10px 10px;font-size:13px;line-height:1.7;white-space:pre-line}
+#hint.warn{background:#fff4df;color:#884318}#evidence{margin-top:18px;overflow:hidden}#detail{overflow:auto;max-height:350px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 15px;border-bottom:1px solid #edf2f4;font-size:13px}th{background:#f8fafb;color:#485f6a;position:sticky;top:0;z-index:1}
+th:first-child,td:first-child{text-align:left}td:last-child{color:#135d55}tr.omit td{color:#87969c;background:#f7f9fa}
+#source{overflow-wrap:anywhere}#error{font-size:13px;color:#a84116}#error:empty{display:none}
+[hidden]{display:none!important}#foot{margin:14px auto 0;max-width:100%;overflow-wrap:anywhere}
+#testSettings{display:grid;gap:12px}.smallbtn{font-size:12px;padding:5px 10px}
+@media(max-width:920px){main{grid-template-columns:1fr;padding:12px;gap:12px}aside{grid-template-columns:1fr 1fr;align-items:start}#chooser,#testSettings{grid-column:1 / -1}#items{max-height:146px}h1{font-size:18px}}
+@media(max-width:540px){aside{grid-template-columns:1fr}#figure{padding:0;overflow:auto;justify-content:flex-start}#figure svg{min-width:540px}.actions{font-size:12px}header{padding:13px}}
+#fungi{max-height:253px;overflow-y:auto;margin-top:6px}
+#fungi label{display:grid;grid-template-columns:25px 1fr 98px;gap:3px;align-items:center;min-height:31px;border-top:1px solid #eef2f3;font-size:13px}
+#fungi label span{overflow-wrap:anywhere}
+#fungi input[type=text]{padding:3px 6px;background:#f7fafb;border-color:transparent}
+#fungusBox,details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:bold;color:#194c52}
+#targetColor{margin-top:8px}
+#swatches{display:grid;grid-template-columns:repeat(8,1fr);margin:9px 0;gap:5px}
+#swatches button{height:24px;border:1px solid #0001;padding:0;border-radius:4px}
+#swatches button:hover{outline:2px solid #1f5355;outline-offset:1px}
+#chooseColor{display:grid;grid-template-columns:32px 1fr 58px;gap:5px}
+#chooseColor button{padding:3px 6px}
+input[type=color]{padding:1px;height:33px;width:100%;cursor:pointer}
+#colorHint{color:#a84116;font-size:12px;line-height:1.6}
+#areaCount{color:var(--main);font-weight:bold}
+#items span{border-left:4px solid transparent;padding-left:6px}
+#resetColors{float:right}
+#items label{grid-template-columns:23px 1fr minmax(76px,38%)}
+#fitBox{background:#eff8f5;padding:12px;border-radius:8px;color:var(--main)}
+#fitBox select{color:#193e41}
+#currentCompound{border:1px solid #b9d8cf;border-radius:5px;padding:4px 9px;background:#eff9f6;color:#0d6257;font-size:13px;display:inline-block}
+.molecule{cursor:pointer}
+.molecule:not(rect,button){text-decoration:underline dotted #1b8b77;text-underline-offset:4px}
+.molecule:focus-visible{outline:2px solid #137a68;outline-offset:3px}
+.molecule:hover{color:var(--main);text-decoration-style:solid}
+#figure svg text.molecule:first-of-type{text-decoration:none}
+#structureCard{position:fixed;z-index:50;width:min(310px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;background:white;
+  border:1px solid #aacac2;border-radius:10px;box-shadow:0 9px 30px #14393434;padding:13px 15px;color:#17363c}
+#structureCard strong{font-size:17px;overflow-wrap:anywhere;color:var(--main)}
+#cardClose{padding:1px 7px;font-size:19px;border-color:transparent}
+#structureCard img{width:100%;height:185px;object-fit:contain;display:block}
+#structureCard .properties{border-top:1px solid var(--line);padding:9px 0 4px;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between}
+#formula{overflow-wrap:anywhere}
+#equation{padding:10px 15px;font-size:13px;color:#204753;background:#f4f9f8;line-height:1.7}
+#structureHelp{display:block;color:var(--main)}
+main>div{min-width:0}
+@media print{#structureCard{display:none!important}}
+@media(max-width:920px){#fungusBox,details{grid-column:1 / -1}}
+</style></head>
+<body>
+<header><div><small>AGRO-MEDCHEM</small><h1>实验与计算结果绘图</h1></div>
+<div class="actions"><select id="dpi" aria-label="PNG 分辨率"><option value="600">600 dpi</option><option value="300">300 dpi</option></select>
+<button type="button" id="svg">导出 SVG</button><button type="button" id="png">导出 PNG</button></div></header>
+<main><aside>
+<div><label class="tag" for="group">选择图表</label><select id="group"></select></div>
+<div id="fitBox" hidden><label class="tag" for="fitSelect">单化合物拟合</label><select id="fitSelect"></select></div>
+<small id="structureHelp" hidden>悬停带点线的编号可查看结构和分子量。点击可固定，按 Esc 关闭。</small>
+<div id="profileType"><label class="tag" for="view">图形</label><select id="view"><option value="radar">雷达图</option><option value="line">折线图</option></select></div>
+<div id="windowBox"><label class="tag" for="windowSize">时间曲线</label><select id="windowSize"><option value="0">原始序列</option><option value="0.1">0.1 ns 分段均值</option><option value="0.5">0.5 ns 分段均值</option><option value="1">1 ns 分段均值</option><option value="2">2 ns 分段均值</option></select></div>
+<div id="binBox"><label class="tag" for="bin">ESP 区间宽度</label><select id="bin"></select></div>
+<div id="dir"><div class="tag">柱状图方向</div><div class="controls">
+<button id="vertical">纵向</button><button id="horizontal">横向</button></div></div>
+<div><label for="title" class="tag">图题</label><input type="text" id="title" placeholder="留空隐藏图题"></div>
+<div id="fungusModeBox" hidden><label class="tag" for="fungusMode">真菌名称</label>
+<select id="fungusMode"><option value="abbr">缩写</option><option value="latin">拉丁全名</option><option value="zh">中文</option></select>
+<small>切换时更新已登记真菌的图签，缺失项沿用原图签。手动改写图题时保留开头的真菌名，可继续切换。</small></div>
+<div id="testSettings">
+<div class="opts"><label>误差棒<select id="uncert"><option value="sd">样本 SD</option><option value="sem">均值 SEM</option></select></label>
+<label>多重比较<select id="adjust"><option value="none">未校正</option><option value="holm">Holm 校正</option></select></label></div>
+<label>比较基准<select id="ref"></select></label>
+</div>
+<div class="opts"><label id="valBox"><input type="checkbox" id="values">数值</label><label><input type="checkbox" id="legend"><span id="legendName">图注</span></label>
+<label id="sigBox"><input type="checkbox" id="sign">显著性标记</label><label id="nsBox"><input type="checkbox" id="ns">显示 ns</label></div>
+<details id="colorPanel" open><summary>配色与填充</summary>
+<select id="targetColor" aria-label="设置颜色的对象"></select><div id="swatches"></div>
+<div id="chooseColor"><input type="color" id="picker" aria-label="颜色选择器"><input type="text" id="hex" aria-label="HEX 或 RGB" placeholder="#B33422 或 179,52,34"><button id="applyColor">应用</button></div>
+<span id="colorHint" role="alert"></span><div class="line" style="margin-top:6px"><small>支持 HEX 和 RGB</small><button id="resetColors" class="smallbtn">恢复默认配色</button></div>
+</details>
+<div id="chooser"><div class="line"><h2 id="itemName">展示项目</h2><span id="count"></span></div>
+<div class="tools"><button id="all">全选</button><button id="none">清空</button><button id="invert">反选</button><small>右侧可改图签</small></div><div id="items"></div>
+</div>
+<div id="fungusBox"><div class="line"><h2>真菌（选 3–8 种）</h2><span id="areaCount"></span></div><div id="fungi"></div></div>
+<small>支持中文、拉丁字母、数字和常用符号。原名保留在明细中。</small>
+</aside>
+<div><section><div class="top"><div class="line"><h2 id="subject"></h2><button id="currentCompound" hidden></button></div><small id="styleInfo">210 mm　 Arial　 1 pt</small></div>
+<div id="figure" aria-live="polite"></div><p id="error" role="alert"></p><div id="hint"></div></section>
+<section id="evidence"><div class="top"><h2 id="statsTitle">数据与检验</h2><button id="tsv" class="smallbtn">导出统计明细</button></div>
+<div id="detail"></div><div id="equation" hidden></div></section><div id="foot" class="sub"><span id="source"></span><br>所有绘图均在本地完成。导出图片仅显示所选项目，预览文件和统计明细保留全部数据。<span id="embedded" hidden>本页含已匹配的结构图，请仅在授权范围内分享。</span></div></div>
+</main>
+<div id="structureCard" role="dialog" aria-labelledby="cardCode" hidden>
+<div class="line"><strong id="cardCode"></strong><button type="button" id="cardClose" aria-label="关闭结构卡">×</button></div>
+<img id="structure" alt="">
+<div class="properties"><span id="formula"></span><b id="weight"></b></div>
+<small id="revision"></small>
+</div>
+<script>
+'use strict';
+// Two-sided Student tail I_x(df/2, 1/2), x = df/(df+t²).
+// Use the smaller tail's continued fraction to avoid subtracting tiny p from 1.
+function twoSided(t, df) {
+  const h = Math.hypot(Math.sqrt(df), t);
+  const x = (Math.sqrt(df) / h) ** 2, y = (t / h) ** 2;
+  if (y === 0) return 1;
+  if (x === 0) return 0;
+  // B(1/2,1/2) = pi, B(1,1/2) = 2, then advance by whole steps.
+  let beta = df % 2 ? Math.PI : 2;
+  for (let k = 2 - df % 2; k < df; k += 2) beta *= k / (k + 1);
+  const flip = x > (df + 2) / (df + 5);
+  const [a, b, z] = flip ? [0.5, df / 2, y] : [df / 2, 0.5, x];
+  const safe = v => Math.abs(v) < 1e-300 ? 1e-300 : v;
+  let c = 1, d = 1 / safe(1 - (a + b) * z / (a + 1)), f = d;
+  for (let j = 1; j <= 200; j++) {
+    const k = a + 2 * j;
+    const even = j * (b - j) * z / ((k - 1) * k);
+    const odd = -(a + j) * (a + b + j) * z / (k * (k + 1));
+    for (const term of [even, odd]) {
+      c = safe(1 + term / c);
+      d = 1 / safe(1 + term * d);
+      f *= c * d;
+    }
+    if (Math.abs(c * d - 1) <= 8 * Number.EPSILON) break;
+  }
+  const tail = (x ** (df / 2)) * Math.sqrt(y) * f / (a * beta);
+  return Math.min(1, Math.max(0, flip ? 1 - tail : tail));
+}
+
+function student(a, b) {
+  const missing = (reason, df = null) => ({p: null, t: null, df, reason});
+  if (![a, b].every(g => Array.isArray(g) && g.every(v => v === null || Number.isFinite(v)))) {
+    return missing("观测值须为有限数值或留空");
+  }
+  const groups = [a, b].map(g => g.filter(v => v !== null));
+  const [n, m] = groups.map(g => g.length);
+  if (n < 2 || m < 2) return missing("每组至少需要两个有效观测值");
+  const df = n + m - 2;
+  // An exact power-of-two rescaling protects differences near the limits of Number.
+  const max = Math.max(...groups.map(g => g.reduce((s, v) => Math.max(s, Math.abs(v)), 0)));
+  const scale = max > 1e300 ? 2 ** 512 : max < 1e-300 ? 2 ** -512 : 1;
+  let norm = 0;
+  const [u, v] = groups.map(g => {
+    const origin = g[0] / scale;
+    const offsets = g.map(x => x / scale - origin);
+    const delta = offsets.reduce((s, x) => s + x, 0) / g.length;
+    for (const x of offsets) norm = Math.hypot(norm, x - delta);
+    return {origin, delta};
+  });
+  if (norm === 0) return missing("合并方差为零", df);
+  const difference = (u.origin - v.origin) + (u.delta - v.delta);
+  const t = (difference / norm) * Math.sqrt(df / (1 / n + 1 / m));
+  if (!Number.isFinite(t)) return missing("统计量超出数值范围", df);
+  return {p: twoSided(t, df), t, df, reason: ""};
+}
+
+function adjust(ps, method) {
+  if (!["none", "holm"].includes(method)) throw new RangeError("仅支持 none 或 holm 校正");
+  const output = ps.slice();
+  const indices = [];
+  ps.forEach((p, i) => {
+    if (p === null) return;
+    if (!Number.isFinite(p) || p < 0 || p > 1) throw new RangeError("p 值必须介于 0 和 1 之间");
+    indices.push(i);
+  });
+  if (method === "none") return output;
+  indices.sort((i, j) => ps[i] - ps[j]);
+  let previous = 0;
+  indices.forEach((i, rank) => {
+    previous = Math.min(1, Math.max(previous, (indices.length - rank) * ps[i]));
+    output[i] = previous;
+  });
+  return output;
+}
+
+function stars(p) {
+  if (!Number.isFinite(p) || p < 0 || p > 1) return "";
+  return p < 0.0001 ? "****" : p < 0.001 ? "***" : p < 0.01 ? "**" : p < 0.05 ? "*" : "ns";
+}
+
+// Shared SVG and native Canvas drawing coordinates are points, 72 per inch.
+
+
+const palette=['#B33422','#E09C1B','#5B7314','#89A6BB','#D9700E','#EEBE04','#C3D6CE','#454B87'];
+const sequence=[7,0,2,1,3,4,5,6].map(i=>palette[i]);
+function asColor(s){
+  const raw=String(s).trim();
+  if(/^#?[0-9a-f]{6}$/i.test(raw))return '#'+raw.replace('#','').toUpperCase();
+  const rgb=raw.replace(/^rgb\((.*)\)$/i,'$1').trim().split(/\s*[,，]\s*|\s+/);
+  if(rgb.length===3&&rgb.every(k=>/^\d{1,3}$/.test(k)&&+k<=255))return '#'+rgb.map(k=>(+k).toString(16).padStart(2,'0')).join('').toUpperCase();
+  throw Error('请使用六位 HEX 或三个 0–255 的 RGB 整数，例如 #B33422 或 179, 52, 34。');
+}
+// Default strokes and text are #000000, including caps, tick marks and axis titles.
+const W=210*72/25.4,ink='#000000',muted='#48616B',rule='#E0E7E9',azure='#217C83',
+  orange='#DF8B00',blue='#4169A4',gray='#889AA4';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const short=x=>Number(x.toPrecision(5)).toString();
+const nfmt=(x,digits=3)=>Math.abs(x)>=10000||Math.abs(x)>0&&Math.abs(x)<10**(-digits)?x.toExponential(digits-1):x.toFixed(digits);
+// The report uses four significant figures for the regression coefficients.
+function linearEquation(f){
+  if(f.equation)return f.equation;
+  const number=v=>{
+    const a=Math.abs(v);
+    if(!a)return '0';
+    if(a<.0001||a>=10000)return a.toExponential(3).replace(/e([+-])(\d+)$/,(_,s,i)=>'E'+s+i.padStart(2,'0'));
+    return a.toFixed(Math.max(0,3-Math.floor(Math.log10(a))));
+  };
+  return 'Y = '+(f.slope<0?'-':'')+number(f.slope)+'*X '+(f.intercept<0?'-':'+')+' '+number(f.intercept);
+}
+// Preserve which side of a decision boundary the unrounded statistic lies on.
+function r2Label(x){
+  if(!Number.isFinite(x))return 'n/a';
+  const s=x.toFixed(4);
+  return [0.8,0.9].some(c=>x<c&&Number(s)===c)?'< '+s:s;
+}
+function qualityLine(r2){
+  if(!Number.isFinite(r2))return 'R² is unavailable. Review the measurements before reporting.';
+  if(r2<.8)return 'R² < 0.80. Additional data or repeat measurements are strongly recommended.';
+  if(r2<.9)return 'R² < 0.90. Interpret this estimate with caution.';
+  return '';
+}
+const pct=x=>(Math.sign(x)*Math.round(Math.abs(x)+1e-10))+'%';
+const allowed=s=>typeof s==='string'&&s.trim()!==''&&/^[\x20-\x7E\u00A0-\u024F\u0370-\u03FF\u2010-\u2014\u2212\u2265]+$/u.test(s);
+// Preserve the legacy alias and unit policy. Only validated display text may add CJK.
+const displayAllowed=s=>typeof s==='string'&&allowed(s.replace(/[\u3000-\u303F\u3400-\u9FFF\uFF01-\uFF60]/gu,'x'));
+const chineseText=s=>/[\u3000-\u303F\u3400-\u9FFF\uFF01-\uFF60]/u.test(s);
+const cjkFamily='Arial, Microsoft YaHei, Noto Sans CJK SC, Source Han Sans SC, SimSun, sans-serif';
+const latinFamily='Times New Roman, Liberation Serif, serif';
+function fungusFace(entry,mode,label){
+  return entry&&(mode==='abbr'||mode==='latin')&&entry[mode]===label&&label?'latin':null;
+}
+// Switch only display fields. Source names and row indexes still drive all calculations.
+function switchFungusMode(g,o,mode){
+  if(!['abbr','latin','zh'].includes(mode))throw Error('真菌图签应选缩写、拉丁全名或中文。');
+  if(!g.naming)return;
+  const {entries}=g.naming;
+  o.fungusMode=mode;
+  if(g.kind==='profile'){
+    entries.forEach((a,i)=>{if(a)o.flabels[i]=a[mode]||a.fallback;});
+  }else{
+    const a=entries[0],old=o.fungusPrefix;
+    const next=a[mode]||a.fallback;
+    if(old&&(o.title===old||o.title.startsWith(old+' ')))o.title=next+o.title.slice(old.length);
+    o.fungusPrefix=next;
+    o.fungusFace=fungusFace(a,mode,next);
+  }
+}
+const norm=a=>a.filter(Number.isFinite);
+function defaults(g) {
+  return {direction:g.rows.length>12?'horizontal':'vertical',error:'sd',adjust:'none',
+    ref:g.ck?'ck':'none',values:true,sign:true,ns:true,legend:true,
+    colors:g.rows.map((r,i)=>g.kind==='fit'?sequence[i%8]:g.kind==='dose'?palette[2]:g.kind==='ec50'?palette[7]:palette[3]),
+    show:g.rows.map(()=>true),labels:g.rows.map(v=>v.label),title:g.title};
+}
+// The comparison family is fixed before display filtering.
+function describe(g,opt){
+  const comp=g.kind==='inhibition'||g.kind==='dose';
+  const ref=comp?opt.ref:'none';
+  const base=ref==='ck'?g.ck:ref==='none'?null:g.rows[Number(ref)]?.values;
+  if(ref!=='none'&&!base)throw Error('找不到比较基准。');
+  const results=g.rows.map((a,i)=>{
+    const v=norm(a.values||[]),target=String(i)===String(ref),label=opt.labels[i];
+    const stat=base&&!target?student(v,norm(base)):{t:null,p:null,df:null,reason:''};
+    const test=g.kind==='ec50'?'CI':opt.error;
+    const err=a.sd==null?null:a.sd/(test==='sem'?Math.sqrt(v.length):1);
+    const lower=comp?a.mean-err:a.lower,upper=comp?a.mean+err:a.upper;
+    return {...a,...stat,index:i,n:v.length,label,target,lower,upper};
+  });
+  const used=adjust(results.map(z=>z.p),opt.adjust);
+  return results.map((a,i)=>{
+    const code=stars(used[i]);
+    return {...a,used:used[i],code,mark:!opt.sign?'':code==='ns'&&!opt.ns?'':code,
+      value:g.kind==='ec50'?nfmt(a.mean,g.digits):pct(Math.max(0,a.mean))};
+  });
+}
+
+function makeScene(height,measure){
+  const draw=[];
+  const line=(x,y,x1,y1,c=ink,dash=false)=>draw.push({kind:'line',x,y,x1,y1,c,dash});
+  const rect=(x,y,w,h,c,row)=>draw.push({kind:'rect',x,y,w,h,c,row});
+  const dot=(x,y,r,c)=>draw.push({kind:'dot',x,y,r,c});
+  const text=(s,x,y,size=10,anchor='start',bold=false,c=ink,angle=0,row,face=null)=>{
+    if(!s)return;
+    if(!displayAllowed(s))throw Error('图签含不支持的字符，请使用中文、拉丁字母、数字或常用符号。');
+    draw.push({kind:'text',s:String(s),x,y,size,anchor,bold,c,angle,row,face});
+  };
+  return {width:W,height,draw,text,rect,line,dot,measure};
+}
+function ticks(lo,hi,max=6){
+  const raw=(hi-lo)/max,ten=10**Math.floor(Math.log10(raw));
+  const step=ten*([1,2,2.5,5,10].find(n=>n>=raw/ten-1e-10)||10);
+  if(!Number.isFinite(step)||step<=0)throw Error('坐标范围过小，请核对原始数值。');
+  const ticks=[],first=Math.ceil(lo/step-1e-10),last=Math.floor(hi/step+1e-10);
+  if(!Number.isSafeInteger(first)||last-first>100)throw Error('刻度精度不足，请核对原始数值。');
+  for(let i=first;i<=last;i++)ticks.push(+((i*step).toPrecision(9)));
+  return ticks;
+}
+function formatTick(x){return Math.abs(x)<1e-12?'0':short(x);}
+// Explicit positions keep SVG and Canvas identical, including non-unit vertical scales.
+function minorTicks(sc,majors,position,origin,horizontal=false,length=4){
+  for(let i=1;i<majors.length;i++){
+    const mid=(position(majors[i-1])+position(majors[i]))/2;
+    if(horizontal)sc.line(mid,origin,mid,origin+length/2);
+    else sc.line(origin-length/2,mid,origin,mid);
+  }
+}
+function wrap(s,width,measure,size=9){
+  const lines=[];
+  let row='';
+  for(const word of s.split(' ')){
+    const trial=row?row+' '+word:word;
+    if(measure(trial,size,false)>width&&row){lines.push(row);row=word;}
+    else row=trial;
+  }
+  if(row)lines.push(row);
+  return lines;
+}
+function notes(sc,lines,x,y){
+  sc.line(x,y,W-17,y,rule);
+  lines.forEach((q,i)=>sc.text(q,x,y+13+12*i,9,'start',false,muted));
+}
+function header(sc,opt,left){
+  if(!opt.title)return;
+  const tag=opt.fungusPrefix;
+  const named=tag&&(opt.title===tag||opt.title.startsWith(tag+' '));
+  const a=named?tag:opt.title,b=named?opt.title.slice(a.length).trimStart():'';
+  const f=named?opt.fungusFace:null;
+  for(const size of [15,14,13,12,11,10]){
+    const width=sc.measure(a,size,!f,f),gap=b?size*.42:0;
+    if(width+gap+(b?sc.measure(b,size,true):0)>W-left-19)continue;
+    sc.text(a,left,19,size,'start',!f,ink,0,undefined,f);
+    if(b){
+      sc.text(b,left+width+gap,19,size,'start',true);
+      sc.draw.at(-1).titleSuffix=true;
+    }
+    return;
+  }
+  throw Error('图题过长，请改用缩写或缩短图题。');
+}
+function foot(g,opt,all,rows){
+  const useTests=opt.sign&&opt.ref!=='none';
+  const ref=opt.ref==='ck'?'CK':opt.ref==='none'?'':all[Number(opt.ref)]?.label;
+  const list=[];
+  if(g.kind==='ec50'){
+    list.push('Error bars show 95% confidence intervals.'+(rows.some(a=>a.lower==null||a.upper==null)?' Missing intervals were not estimable.':''));
+    if(g.pending)list.push('The concentration unit requires confirmation.');
+    const severe=rows.filter(a=>Number.isFinite(a.r2)&&a.r2<.8);
+    const moderate=rows.filter(a=>a.r2>=.8&&a.r2<.9);
+    for(const subset of [severe,moderate])if(subset.length){
+      const which=subset.length>6?subset.length+' estimates':subset.map(a=>a.label).join(', ');
+      list.push(which+'   '+qualityLine(subset[0].r2));
+    }
+    if(!severe.length&&!moderate.length&&!g.pending&&rows.some(a=>a.warning))list.push('Check flagged estimates in the results before reporting.');
+  } else {
+    if(rows.some(a=>a.rawMean<0))list.push('Negative means are shown at 0%. Statistics use the original data.');
+    const ns=rows.map(a=>a.n),a=Math.min(...ns),b=Math.max(...ns);
+    const n=a===b?a:a+'-'+b;
+    const sample='Mean ± '+opt.error.toUpperCase()+' (n = '+n+')';
+    const info=useTests?"Two-sided Student's t-test vs "+ref+(opt.ref==='ck'?' (n = '+norm(g.ck).length+')':'')+'.':'';
+    list.push(sample+'. '+info);
+    if(useTests&&rows.some(a=>a.used!=null)){
+      const cuts=['* P < 0.05','** P < 0.01','*** P < 0.001','**** P < 0.0001'];
+      if(opt.ns)cuts.push('ns P ≥ 0.05');
+      list.push((opt.adjust==='holm'?'Holm-adjusted. ':'Unadjusted. ')+cuts.join('    '));
+    }
+    if(useTests&&rows.some(a=>a.reason))list.push('No test symbol where replication or pooled variance was insufficient.');
+  }
+  return list;
+}
+function bars(g,opt,measure){
+  const all=describe(g,opt),rows=all.filter(a=>opt.show[a.index]).map(a=>g.kind==='ec50'?a:
+    {...a,rawMean:a.mean,mean:Math.max(0,a.mean),lower:Math.max(0,a.lower),upper:Math.max(0,a.upper)});
+  const count=rows.length;
+  if(!count)throw Error('请至少勾选一项。');
+  if(rows.some(a=>!displayAllowed(a.label)))throw Error('请为所选项目填写有效图签。');
+  if(new Set(rows.map(a=>a.label)).size!==count)throw Error('所选项目的图签不能重复。');
+  if(opt.sign&&opt.ref!=='ck'&&opt.ref!=='none'&&!displayAllowed(opt.labels[Number(opt.ref)]))throw Error('请设置比较基准的图签。');
+  const horizontal=opt.direction==='horizontal',ec=g.kind==='ec50';
+  const units=ec?'EC50 ('+g.unit+')':'Inhibition (%)';
+  const maximum=Math.max(ec?0:100,...rows.map(a=>a.upper??a.mean));
+  if(!ec&&maximum>2000)throw Error('误差范围过大，请复核 CK 和读数。');
+  const minimum=Math.min(0,...rows.map(a=>a.lower??a.mean));
+  const span=maximum-minimum;
+  if(!(span>0&&Number.isFinite(span)))throw Error('当前数据超出可绘制范围。');
+  const marks=ec?ticks(minimum,maximum):Array.from({length:1+Math.floor(maximum/20)},(_,i)=>20*i);
+  const maxLabel=Math.max(...rows.map(a=>measure(a.label,10,true)));
+  const valueWidth=Math.max(...rows.map(a=>(opt.values?measure(a.value,10.5,true)+5:0)+(a.mark?measure(a.mark,10.5,true)+5:0)));
+  const maxTick=Math.max(...marks.map(x=>measure(formatTick(x),10,false)));
+  const hasNeg=minimum<0,negMean=rows.some(a=>a.mean<0);
+  const left=horizontal?Math.max(57,maxLabel+18):Math.max(53,maxTick+33);
+  const right=horizontal?W-18-Math.max(maxTick/2,valueWidth+7):W-17;
+  const top=opt.title?42:16;
+  const start=horizontal?left+(negMean?valueWidth+8:0):left;
+  const block=horizontal?Math.max(182,Math.min(32,288/count)*count,20*count):225;
+  const step=(horizontal?block:right-left)/count;
+  const rotate=!horizontal&&maxLabel+6>step;
+  if(horizontal&&(right-start<235||count>80))throw Error('请缩短图签或分图展示，每幅横图最多 80 项。');
+  const need=rows.reduce((n,a)=>Math.max(n,opt.values?measure(a.value,10.5,true):0,a.mark?measure(a.mark,10.5,true):0),16);
+  if(!horizontal&&(step<need+3||maxLabel>152))throw Error('图签或数值过密，请换用横图、缩短名称或减少展示项。');
+  const thick=Math.min(37,step*0.62),cap=Math.min(5,thick*0.31);
+  const starHeight=rows.some(a=>a.mark)?14:0;
+  const extra=(opt.values?14:0)+starHeight+8;
+  const plotTop=horizontal?top:top+extra;
+  const bottom=plotTop+block,base=bottom+(negMean&&!horizontal?extra:0);
+  const end=horizontal?bottom+43:base+(rotate?maxLabel+14:28);
+  const noteX=17,legend=opt.legend?foot(g,opt,all,rows).flatMap(s=>wrap(s,W-35,measure)):[];
+  const sc=makeScene(Math.ceil(end+(legend.length?12*legend.length+15:5)),measure);
+  const {text,line,rect}=sc;
+  const value=x=>horizontal?start+(x-minimum)/span*(right-start):bottom-(x-minimum)/span*block;
+  const zero=value(0);
+  header(sc,opt,left);
+  minorTicks(sc,marks,value,horizontal?bottom:left,horizontal);
+  for(const t of marks){
+    const at=value(t);
+    if(horizontal){
+      line(at,bottom,at,bottom+4);text(formatTick(t),at,bottom+14,10,'middle');
+    }else{
+      line(left-4,at,left,at);text(formatTick(t),left-8,at,10,'end');
+    }
+  }
+  if(horizontal){
+    line(start,top,start,bottom);line(start,bottom,right,bottom);
+    text(units,(start+right)/2,bottom+32,11,'middle',true);
+  }else{
+    line(left,plotTop-3,left,bottom);
+    if(hasNeg)line(left,bottom,right,bottom);
+    text(units,15,(plotTop+bottom)/2,11,'middle',true,ink,-90);
+  }
+  rows.forEach((a,i)=>{
+    const mid=(horizontal?top:left)+(i+0.5)*step;
+    const m=value(a.mean),low=value(a.lower??a.mean),hi=value(a.upper??a.mean);
+    const dir=a.mean<0?-1:1;
+    const color=asColor(opt.colors[a.index]);
+    const [min,len]=[Math.min(m,zero),Math.abs(m-zero)];
+    if(horizontal){
+      if(len>0)rect(min,mid-thick/2,len,thick,color,a.index);
+      text(a.label,left-9,mid,10,'end',true,ink,0,a.index);
+    }else{
+      if(len>0)rect(mid-thick/2,min,thick,len,color,a.index);
+      text(a.label,mid,base+(rotate?8:14),10,rotate?'end':'middle',true,ink,rotate?-90:0,a.index);
+    }
+    if(a.lower!=null&&a.upper!=null){
+      if(horizontal){
+        line(low,mid,hi,mid);
+        for(const x of new Set([low,hi]))line(x,mid-cap,x,mid+cap);
+      }else{
+        line(mid,low,mid,hi);
+        for(const y of new Set([low,hi]))line(mid-cap,y,mid+cap,y);
+      }
+    }
+    const outside=dir>0?hi:low;
+    function annotate(s,x,y,anchor){
+      const w=measure(s,10.5,true);
+      rect(x-(anchor==='middle'?w/2:anchor==='end'?w:0)-1,y-5.5,w+2,11,'#ffffff');
+      text(s,x,y,10.5,anchor,true);
+    }
+    if(horizontal){
+      const anchor=dir>0?'start':'end';
+      let x=outside+dir*6;
+      if(opt.values){annotate(a.value,x,mid,anchor);x+=dir*(measure(a.value,10.5,true)+5);}
+      if(a.mark)annotate(a.mark,x,mid+(a.mark==='ns'?0:1.8),anchor);
+    }else{
+      let y=outside-dir*10;
+      if(opt.values){annotate(a.value,mid,y,'middle');y-=dir*13;}
+      if(a.mark)annotate(a.mark,mid,y+(a.mark==='ns'?0:2),'middle');
+    }
+  });
+  if(horizontal)line(zero,top,zero,bottom);else line(left,zero,right,zero);
+  if(legend.length)notes(sc,legend,noteX,end);
+  return sc;
+}
+
+function curve(g,opt,measure){
+  const fit=g.fit, data=g.rows.flatMap(row=>row.values.map(y=>[Math.log10(row.dose),Math.max(0,y*100)]));
+  const xs=data.map(a=>a[0]),ys=data.map(a=>a[1]);
+  const xmin=Math.min(...xs),xmax=Math.max(...xs);
+  // A rejected one-concentration 4PL series still has observed points to display.
+  const span=xmax-xmin,collapsed=span<1e-11*Math.max(1,Math.abs(xmin),Math.abs(xmax));
+  const sigmoid=fit.method==='sigmoid',pts=g.curvePoints||[];
+  const f=x=>10*(fit.slope*x+fit.intercept);
+  const ymin=0,ymax=Math.max(100,...ys,...(sigmoid?pts.map(p=>p[1]):[f(xmin),f(xmax)]));
+  if(ymax>2000||!Number.isFinite(ymax))throw Error('回归纵轴跨度异常，请复核抑制率输入。');
+  const l=57,r=W-22,t=opt.title?49:22,b=t+216;
+  const X=x=>collapsed?(l+r)/2:l+6+(r-l-12)*(x-xmin)/span;
+  const Y=y=>b-(b-t-5)*(y-ymin)/(ymax-ymin);
+  const model=sigmoid?(pts.length>1?'Four-parameter logistic fit.':'Observations only. No reliable curve.'):
+    linearEquation(fit)+'.  X = log10(C / '+g.unit+').  Y = 10 × inhibition fraction.';
+  const quality=r2Label(fit.r2);
+  const num=x=>nfmt(x,g.digits);
+  const interval=fit.lower==null||fit.upper==null?'No bounded 95% CI.':'95% CI = '+num(fit.lower)+' - '+num(fit.upper)+' '+g.unit+'.';
+  const est=fit.ec50==null?'EC50 not estimable.':`EC50 = ${num(fit.ec50)} ${g.unit}.  ${interval}${fit.logEC50<xmin||fit.logEC50>xmax?' Extrapolated.':''}`;
+  const summary=opt.legend?wrap(est+'   R² '+(quality.startsWith('<')?'':'= ')+quality+'   ·   n = '+fit.n,W-35,(s,size)=>measure(s,size,true),11):[];
+  const note=[model];
+  if(qualityLine(fit.r2))note.push(qualityLine(fit.r2));
+  if(g.rows.some(row=>row.values.some(y=>y<0)))note.push('Negative observations are displayed at 0%. The fit uses original data.');
+  const legend=opt.legend?note.flatMap(x=>wrap(x,W-34,measure)):[];
+  const sc=makeScene(b+51+(legend.length?16*summary.length+12*legend.length+14:0),measure);
+  const {line,text,dot}=sc;
+  header(sc,opt,l);
+  const marks=Array.from({length:1+Math.floor(ymax/20)},(_,i)=>i*20);
+  minorTicks(sc,marks,Y,l);
+  for(const v of marks){
+    line(l-4,Y(v),l,Y(v));
+    text(formatTick(v),l-8,Y(v),10,'end');
+  }
+  for(const v of collapsed?[xmin]:ticks(xmin,xmax,6)){
+    line(X(v),b,X(v),b+4);text(formatTick(v),X(v),b+14,10,'middle');
+  }
+  line(l,t,l,b);line(l,b,r,b);
+  text('Inhibition (%)',15,(t+b)/2,11,'middle',true,ink,-90);
+  text('log10(Concentration / '+g.unit+')',(l+r)/2,b+34,11,'middle',true);
+  if(sigmoid){
+    if(pts.length>1)sc.draw.push({kind:'path',points:pts.map(([x,y])=>[X(x),Y(y)]),c:asColor(opt.colors[0])});
+  }else if(Math.max(f(xmin),f(xmax))>0){
+    const a=f(xmin)<0?-fit.intercept/fit.slope:xmin,bx=f(xmax)<0?-fit.intercept/fit.slope:xmax;
+    line(X(a),Y(f(a)),X(bx),Y(f(bx)),asColor(opt.colors[0]));
+  }
+  for(const [x,y] of data)dot(X(x),Y(y),3.3,asColor(opt.colors[1]||palette[0]));
+  if(fit.ec50!=null&&fit.logEC50>=xmin&&fit.logEC50<=xmax&&(!sigmoid||pts.length>1))
+    dot(X(fit.logEC50),Y(50),3.7,orange);
+  if(legend.length){
+    line(17,b+46,W-17,b+46,rule);
+    summary.forEach((s,i)=>text(s,17,b+62+16*i,11,'start',true));
+    legend.forEach((s,i)=>text(s,17,b+62+16*summary.length+12*i,9,'start',false,muted));
+  }
+  return sc;
+}
+function scene(g,opt,measure){
+  return g.kind==='fit'?curve(g,opt,measure):bars(g,opt,measure);
+}
+function svg(sc,interactive=false){
+  const xml=[`<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="${(sc.height*25.4/72).toFixed(5)}mm" viewBox="0 0 ${W} ${sc.height}" font-family="Arial" stroke-width="1">`,
+    `<rect x="0" y="0" width="${W}" height="${sc.height}" fill="#ffffff"/>`];
+  for(const p of sc.draw){
+    const {kind,x,y,c}=p;
+    const row=interactive&&Number.isInteger(p.row)?' data-row="'+p.row+'"':'';
+    if(kind==='text'){
+      const family=textFamily(p.s,p.face);
+      const style=(p.face==='latin'?' font-style="italic"':'')+(interactive&&p.titleSuffix?' data-title-suffix="true"':'');
+      xml.push(`<text${row} x="${x}" y="${y}" font-family="${family}"${style} font-size="${p.size}" font-weight="${p.bold?'bold':'normal'}" text-anchor="${p.anchor}" dy="0.34em" fill="${c}"${p.angle?' transform="rotate('+p.angle+' '+x+' '+y+')"':''}>${esc(p.s)}</text>`);
+    }
+    if(kind==='line')xml.push(`<line x1="${x}" y1="${y}" x2="${p.x1}" y2="${p.y1}" stroke="${c}" stroke-width="1"${p.dash?' stroke-dasharray="4 3"':''}/>`);
+    if(kind==='path'){
+      const pts=p.points.map(q=>q.map(v=>+v.toFixed(4)).join(',')).join(' ');
+      xml.push('<'+(p.closed?'polygon':'polyline')+' points="'+pts+'" fill="'+(p.fill?c:'none')+'" fill-opacity="0.075" stroke="'+c+'" stroke-width="1" stroke-opacity="'+(p.alpha??1)+'" stroke-linejoin="round" stroke-linecap="round"/>');
+    }
+    if(kind==='rect')xml.push(`<rect${row} x="${x}" y="${y}" width="${p.w}" height="${p.h}" fill="${c}"/>`);
+    if(kind==='dot')xml.push(`<circle cx="${x}" cy="${y}" r="${p.r}" fill="${c}" stroke="white" stroke-width="1"/>`);
+  }
+  return xml.join('\n')+'\n</svg>';
+}
+const textFamily=(s,face)=>face==='latin'?latinFamily:chineseText(s)?cjkFamily:'Arial';
+const cssFont=(size,bold,s,face)=>(face==='latin'?'italic ':'')+(bold?'bold ':'')+size+'px '+
+  textFamily(s,face).split(', ').map(t=>t.includes(' ')?'"'+t+'"':t).join(', ');
+function measurer(ctx){
+  return (v,size,bold=false,face=null)=>{ctx.font=cssFont(size,bold,v,face);return ctx.measureText(v).width;};
+}
+function paint(sc,create,dpi=600){
+  const w=Math.round(210*dpi/25.4),h=Math.ceil(sc.height*w/W);
+  if(w*h>94000000||h>16000)throw Error('PNG 高度超出安全渲染范围，请减少项目或使用 300 dpi。');
+  const canvas=create(w,h),ctx=canvas.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);ctx.scale(w/W,w/W);
+  ctx.lineWidth=1;
+  for(const p of sc.draw){
+    ctx.fillStyle=p.c;ctx.strokeStyle=p.c;
+    if(p.kind==='path'){
+      ctx.save();ctx.setLineDash([]);ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
+      p.points.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));
+      if(p.closed)ctx.closePath();
+      if(p.fill){ctx.globalAlpha=.075;ctx.fill();ctx.globalAlpha=1;}
+      ctx.globalAlpha=p.alpha??1;ctx.stroke();ctx.restore();
+    }
+    if(p.kind==='rect')ctx.fillRect(p.x,p.y,p.w,p.h);
+    if(p.kind==='line'){
+      ctx.setLineDash(p.dash?[4,3]:[]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x1,p.y1);ctx.stroke();
+    }
+    if(p.kind==='dot'){
+      ctx.setLineDash([]);ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffffff';ctx.stroke();
+    }
+    if(p.kind==='text'){
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle*Math.PI/180);
+      ctx.font=cssFont(p.size,p.bold,p.s,p.face);ctx.textAlign=p.anchor==='middle'?'center':p.anchor;
+      ctx.textBaseline='alphabetic';ctx.fillText(p.s,0,p.size*0.34);ctx.restore();
+    }
+  }
+  return canvas;
+}
+// Canvas encoders may default to 96 dpi. Set pixels/metre without resampling.
+function pngDpi(bytes,dpi){
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  const phys=new Uint8Array(21),meta=new DataView(phys.buffer);
+  meta.setUint32(0,9);meta.setUint32(4,0x70485973);
+  for(const i of [8,12])meta.setUint32(i,Math.round(dpi/0.0254));
+  phys[16]=1;let crc=0xffffffff;
+  for(const v of phys.slice(4,17)){
+    crc^=v;
+    for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+  }
+  meta.setUint32(17,~crc);
+  const output=new Uint8Array(bytes.length+21);
+  output.set(bytes.subarray(0,33));output.set(phys,33);
+  let off=54;
+  for(let i=33;i<bytes.length;){
+    const end=i+view.getUint32(i)+12;
+    if(view.getUint32(i+4)!==0x70485973){output.set(bytes.subarray(i,end),off);off+=end-i;}
+    i=end;
+  }
+  return output.subarray(0,off);
+}
+function auditText(g,opt){
+  const data=describe(g,opt);
+  const base=opt.ref==='ck'?'CK':opt.ref==='none'?'':data[Number(opt.ref)].name;
+  const out=[['group','kind','original','label','shown','unit','mean','error_type','low','high','n','reference','reference_n','t','df','p','adjustment','p_used','symbol','note','plotted_mean','color']];
+  if(g.kind==='ec50')out[0].push('method','R²');
+  for(const a of data){
+    const testing=opt.ref!=='none'&&!a.target;
+    const type=g.kind==='ec50'?'95% CI':opt.error.toUpperCase();
+    const cn=opt.ref==='ck'?norm(g.ck).length:data[Number(opt.ref)]?.n;
+    out.push([g.name,g.kind,a.name,a.label,opt.show[a.index]?1:0,g.kind==='ec50'?g.unit:'%',a.mean,type,a.lower,a.upper,a.n||'',base,cn,a.t,a.df,a.p,testing?opt.adjust:'',a.used,a.mark,a.reason||a.warning,g.kind==='ec50'?a.mean:Math.max(0,a.mean),opt.colors[a.index]]);
+    if(g.kind==='ec50')out.at(-1).push(a.method,a.r2);
+  }
+  const field=x=>typeof x==='string'?x.replace(/[\r\n\t]/g,' ').replace(/^[=+\-@]/,"'$&"):x??'';
+  return '\uFEFF'+out.map(row=>row.map(field).join('\t')).join('\r\n')+'\r\n';
+}
+
+// The same drawing routines are used by Node exports and the standalone page.
+
+
+const isMulti=g=>['profile','esp','rmsf','rmsd','trend'].includes(g.kind);
+function configure(g){
+  const o=defaults(g);
+  if(g.naming&&g.kind!=='profile')switchFungusMode(g,o,g.naming.mode);
+  if(!isMulti(g))return o;
+  o.colors=g.rows.map((a,i)=>sequence[i%8]);
+  o.show=g.rows.map((a,i)=>a.selected??i<Math.min(g.kind==='esp'?8:4,g.rows.length));
+  o.values=false;
+  if(g.kind==='profile'){
+    o.view='radar';
+    o.fungi=g.fungi.map(f=>f.selected);
+    o.flabels=g.fungi.map(f=>f.label);
+    if(g.naming)switchFungusMode(g,o,g.naming.mode);
+  }
+  if(g.kind==='esp')o.bin=Object.keys(g.bins)[0];
+  if(g.kind==='trend'||g.kind==='rmsd')o.window=0;
+  if(g.yTitle==='Hydrogen bonds'){
+    o.title=g.preview?'Hydrogen bonds (simulated)':'';
+    o.labels=o.labels.map(s=>s.replace(/ \/ Protein-LIG$/,''));
+    o.colors[0]='#C16150';
+    if(o.colors.length>1)o.colors[1]='#51ADB2';
+  }
+  return o;
+}
+function selectedRows(g,o){
+  return g.rows.flatMap((r,i)=>o.show[i]?[{...r,index:i,label:o.labels[i],color:asColor(o.colors[i]),
+    values:g.kind==='esp'?g.bins[o.bin].series[i].values:r.values}]:[]);
+}
+function pathLine(sc,points,c,closed=false,fill=false,alpha=1){
+  if(points.length===1)sc.dot(...points[0],2.3,c);
+  if(points.length>1)sc.draw.push({kind:'path',points,c,closed,fill,alpha});
+}
+function legend(sc,rows,top,bars=false){
+  let lines=[[]],width=0;
+  for(const row of rows){
+    const item=sc.measure(row.label,10,true)+31;
+    if(item>W-44)throw Error('请缩短图例名称。');
+    if(width+item>W-39){lines.push([]);width=0;}
+    lines.at(-1).push({row,item});width+=item;
+  }
+  for(const line of lines){
+    let x=(W-line.reduce((n,r)=>n+r.item,0)+9)/2;
+    for(const {row:r,item} of line){
+      if(bars)sc.rect(x,top-4,13,8,r.color);
+      else{sc.line(x,top,x+16,top,r.color);sc.dot(x+8,top,3.2,r.color);}
+      sc.text(r.label,x+20,top,10,'start',true,ink,0,r.index);x+=item;
+    }
+    top+=16;
+  }
+  return top;
+}
+function startScene(o,measure,rows,left,bar=false){
+  const sc=makeScene(0,measure);
+  header(sc,o,left);
+  const top=o.title?43:16;
+  const y=o.legend?legend(sc,rows,top,bar)+10:top;
+  return {sc,y};
+}
+function scaleY(sc,left,right,top,bottom,low,high,unit,step20=false){
+  const sy=n=>bottom-(n-low)/(high-low)*(bottom-top);
+  const majors=step20?[0,20,40,60,80,100]:ticks(low,high,6);
+  for(const tick of majors){
+    const y=sy(tick);
+    sc.line(left-4,y,left,y);sc.text(formatTick(tick),left-8,y,9.5,'end');
+  }
+  minorTicks(sc,majors,sy,left);
+  sc.line(left,top,left,bottom);sc.line(left,bottom,right,bottom);
+  sc.text(unit,15,(top+bottom)/2,11,'middle',true,ink,-90);
+  return sy;
+}
+function profileFigure(g,o,rows,measure){
+  const axes=g.fungi.flatMap((f,i)=>o.fungi[i]?[{index:i,label:o.flabels[i],name:f.name,
+    face:fungusFace(g.naming?.entries[i],o.fungusMode,o.flabels[i])}]:[]);
+  const n=axes.length;
+  if(n<3||n>8||rows.length<2||rows.length>3)throw Error('请选择 3–8 种真菌和 2–3 种化合物。');
+  if(axes.some(f=>!displayAllowed(f.label))||new Set(axes.map(f=>f.label)).size<n)throw Error('请给每种真菌设置不同的有效图签。');
+  for(const r of rows)for(const a of axes)if(!Number.isFinite(r.values[a.index]))throw Error('缺少 '+r.name+' 在 '+a.name+' 的读数。请更改勾选项，缺测值不会补零。');
+  const values=rows.map(r=>axes.map(a=>Math.max(0,r.values[a.index])));
+  const negative=rows.some(r=>axes.some(a=>r.values[a.index]<0));
+  const {sc,y}=startScene(o,measure,rows,31);
+  const widthOf=(a,size=10)=>measure(a.label,size,!a.face,a.face);
+  const longest=Math.max(...axes.map(a=>widthOf(a)));
+  let edge;
+  if(o.view==='radar'){
+    const cx=W/2,radius=147,cy=y+radius+27;
+    const point=(i,r)=>[cx+r*Math.sin(i*2*Math.PI/n),cy-r*Math.cos(i*2*Math.PI/n)];
+    // The only axis is the calibrated radius. No polygon grid or guide spokes.
+    axes.forEach((a,i)=>{
+      const [x,y2]=point(i,radius+15);
+      const anchor=Math.abs(x-cx)<5?'middle':x>cx?'start':'end';
+      const available=anchor==='middle'?W-24:Math.min(x,W-x)-11;
+      let lines=[a.label],size=10;
+      const fits=()=>lines.every(s=>measure(s,size,!a.face,a.face)<=available);
+      if(!fits()&&a.label.includes(' '))lines=a.label.trim().split(/\s+/);
+      while(!fits()&&size>8)size-=.5;
+      if(!fits()||lines.length>3)throw Error('请缩短真菌图签以适应雷达图。');
+      lines.forEach((s,k)=>sc.text(s,x,y2+(k-(lines.length-1)/2)*12,size,anchor,!a.face,ink,0,undefined,a.face));
+    });
+    rows.forEach((r,i)=>pathLine(sc,values[i].map((v,j)=>point(j,radius*v/100)),r.color,true,true));
+    sc.line(cx,cy,cx,cy-radius);
+    minorTicks(sc,[0,20,40,60,80,100],v=>cy-radius*v/100,cx);
+    for(let k=0;k<=100;k+=20){
+      const yy=cy-radius*k/100;
+      sc.line(cx-4,yy,cx,yy);
+      const label=k+'%',tw=measure(label,8.5,false);
+      sc.rect(cx-10-tw,yy-5,tw+4,10,'#FFFFFF');sc.text(label,cx-8,yy,8.5,'end');
+    }
+    rows.forEach((r,i)=>values[i].forEach((v,j)=>sc.dot(...point(j,radius*v/100),3.3,r.color)));
+    edge=cy+radius*(n%2?Math.cos(Math.PI/n):1)+32;
+  }else{
+    const left=55,right=W-23,bottom=y+222,step=(right-left)/n;
+    const X=i=>left+(i+.5)*step;
+    const Y=scaleY(sc,left,right,y,bottom,0,100,'Inhibition (%)',true);
+    const rotate=longest+6>step;
+    if(longest>235)throw Error('请缩短真菌图签。');
+    axes.forEach((a,i)=>{
+      sc.line(X(i),bottom,X(i),bottom+4);
+      sc.text(a.label,X(i),bottom+(rotate?9:15),10,rotate?'end':'middle',!a.face,ink,rotate?-90:0,undefined,a.face);
+    });
+    rows.forEach((r,i)=>{
+      const pts=values[i].map((v,j)=>[X(j),Y(v)]);
+      pathLine(sc,pts,r.color);
+      pts.forEach(p=>sc.dot(...p,3.4,r.color));
+    });
+    edge=bottom+(rotate?longest+19:30);
+  }
+  if(o.values){
+    const rowWidth=Math.max(...rows.map(a=>measure(a.label,9,true)))+8;
+    const pitch=(W-36-rowWidth)/n;
+    if(pitch<31)throw Error('请缩短图签以显示数值。');
+    sc.line(18,edge,W-18,edge,rule);edge+=12;
+    const mid=i=>18+rowWidth+pitch*(i+.5);
+    axes.forEach((a,i)=>{
+      const small=widthOf(a,9)>pitch-3;
+      sc.text(small?'#'+(i+1):a.label,mid(i),edge,9,'middle',small||!a.face,ink,0,undefined,small?null:a.face);
+    });
+    rows.forEach((r,i)=>{
+      edge+=15;sc.rect(18,edge-4,3,8,r.color);sc.text(r.label,25,edge,9,'start',true,ink,0,r.index);
+      values[i].forEach((v,j)=>sc.text(Math.round(v+1e-9)+'%',mid(j),edge,9,'middle'));
+    });
+    edge+=13;
+  }
+  if(negative){notes(sc,['Negative means are displayed at 0%. Original values are retained in the data table.'],18,edge);edge+=17;}
+  sc.height=Math.ceil(edge+7);
+  return sc;
+}
+function espFigure(g,o,rows,measure){
+  const {edges}=g.bins[o.bin],n=edges.length-1;
+  const {sc,y}=startScene(o,measure,rows,53,true);
+  const left=53,right=W-22,bottom=y+222,step=(right-left)/n;
+  if(step/rows.length<1.3)throw Error('数据过密，请改用较宽区间或减少化合物。');
+  const high=Math.max(1,...rows.map(a=>Math.max(...a.values)))*1.08;
+  const Y=scaleY(sc,left,right,y,bottom,0,high,'Surface area (%)');
+  const sx=i=>left+i*step;
+  const skip=Math.max(1,Math.ceil((Math.max(...edges.map(v=>measure(String(v),9,false)))+6)/step));
+  edges.forEach((v,i)=>{
+    const labelled=Math.round(v/Number(o.bin))%skip===0;
+    sc.line(sx(i),bottom,sx(i),bottom+(labelled?4:2));
+    if(labelled)sc.text(String(v),sx(i),bottom+14,9,'middle');
+  });
+  const dw=step*.81/rows.length;
+  rows.forEach((row,j)=>row.values.forEach((p,i)=>{
+    const x=sx(i)+.095*step+dw*j;
+    if(p>0)sc.rect(x,Y(p),dw*.96,bottom-Y(p),row.color);
+  }));
+  sc.text('Electrostatic potential (kcal/mol)',(left+right)/2,bottom+34,11,'middle',true);
+  if(o.legend)notes(sc,['Bin width = '+o.bin+' kcal/mol. Each distribution is normalized to its own total surface area.'],18,bottom+49);
+  sc.height=Math.ceil(bottom+(o.legend?75:49));
+  return sc;
+}
+function limitsOf(rows){
+  let min=Infinity,max=-Infinity;
+  for(const r of rows)for(const v of r.values)if(Number.isFinite(v)){min=Math.min(min,v);max=Math.max(max,v);}
+  if(!Number.isFinite(min))throw Error('没有可用的有限数值。');
+  return [min,max];
+}
+// Non-overlapping time windows. Retain the last endpoint and leave empty windows disconnected.
+function timeBlocks(x,rows,width){
+  const count=Math.max(1,Math.ceil((x.at(-1)-x[0])/width-1e-9));
+  if(count>100000)throw Error('时间跨度过大，请选择原始序列或更宽的时间窗。');
+  const blocks=Array.from({length:count},(_,i)=>({start:x[0]+i*width,end:Math.min(x.at(-1),x[0]+(i+1)*width),sum:rows.map(()=>0),n:rows.map(()=>0)}));
+  x.forEach((v,i)=>{
+    const b=blocks[Math.min(count-1,Math.floor((v-x[0])/width+1e-9))];
+    rows.forEach((r,j)=>{if(Number.isFinite(r.values[i])){b.sum[j]+=r.values[i];b.n[j]++;}});
+  });
+  return blocks.map(b=>({x:(b.start+b.end)/2,values:b.sum.map((s,j)=>b.n[j]?s/b.n[j]:null)}));
+}
+function hydrogenFigure(g,o,rows,measure){
+  const sc=makeScene(0,measure),left=61,right=W-24;
+  const top=o.title?51:24,bottom=top+294;
+  const a=g.x[0],b=g.x.at(-1);
+  const maxCount=limitsOf(rows)[1];
+  const keySize=rows.length<=3?16:11;
+  const keyHeight=o.legend?rows.length*(keySize+7)+5:0;
+  const max=Math.max(3,Math.ceil(maxCount*282/(282-keyHeight)));
+  const X=t=>a===b?(left+right)/2:left+(right-left)*(t-a)/(b-a);
+  const Y=v=>bottom-v/max*(bottom-top);
+  const major=max<=8?Array.from({length:max+1},(_,i)=>i):ticks(0,max,6);
+  const black=ink;
+  header(sc,o,left);
+  const xt=a===b?[a]:[a,(a+b)/2,b];
+  for(let i=0;i<xt.length;i++){
+    const x=X(xt[i]);
+    sc.line(x,bottom,x,bottom+8,black);
+    sc.text(formatTick(xt[i]),x,bottom+22,15,'middle',false,black);
+    if(i)for(const f of [1,2]){
+      const h=X(xt[i-1]+(xt[i]-xt[i-1])*f/3);
+      sc.line(h,bottom,h,bottom+4,black);
+    }
+  }
+  for(const k of major){
+    sc.line(left-8,Y(k),left,Y(k),black);
+    sc.text(String(k),left-13,Y(k),15,'end',false,black);
+  }
+  minorTicks(sc,major,Y,left,false,8);
+  // Each point is an actual observation. Keep time gaps and use alpha for overlapping series.
+  for(const r of [...rows].reverse()){
+    let pts=[];
+    const finish=()=>{pathLine(sc,pts,r.color,false,false,rows.length>1 ? .74 : 1);pts=[];};
+    r.values.forEach((v,i)=>{
+      if(!Number.isFinite(v)){finish();return;}
+      if(!Number.isSafeInteger(v)||v<0)throw Error('原始氢键数应为非负整数。');
+      pts.push([X(g.x[i]),Y(v)]);
+    });
+    finish();
+  }
+  sc.line(left,top,left,bottom,black);sc.line(left,bottom,right,bottom,black);
+  sc.text('Number of H-bonds',16,(bottom+top)/2,17,'middle',false,black,-90);
+  sc.text('Time (ns)',(left+right)/2,bottom+46,17,'middle',false,black);
+  if(o.legend){
+    const w=Math.max(...rows.map(r=>measure(r.label,keySize,true)));
+    if(w>right-left-50)throw Error('请缩短图例名称。');
+    const x=right-w-1;
+    rows.forEach((r,i)=>{
+      const y=top+5+i*(keySize+7);
+      sc.line(x-34,y,x-6,y,r.color);
+      sc.text(r.label,x,y,keySize,'start',true,black);
+    });
+  }
+  sc.height=Math.ceil(bottom+64);
+  return sc;
+}
+function motionFigure(g,o,rows,measure){
+  if(g.yTitle==='Hydrogen bonds'&&!o.window)return hydrogenFigure(g,o,rows,measure);
+  const domain=[g.x[0],g.x.at(-1)];
+  if(o.window){
+    const blocks=timeBlocks(g.x,rows,o.window);
+    rows=rows.map((r,i)=>({...r,values:blocks.map(b=>b.values[i])}));
+    g={...g,x:blocks.map(b=>b.x)};
+  }
+  const rmsf=g.kind==='rmsf',N=g.x.length;
+  const left=57,right=W-23;
+  const {sc,y}=startScene(o,measure,rows,left);
+  const top=y+(rmsf?20:0),bottom=top+217;
+  const [low,high]=limitsOf(rows);
+  const close=low>0&&low>.48*high;
+  const pad=Math.max((high-low)*.09,high*.025,1e-5);
+  const min=close?Math.max(0,low-pad):Math.min(low,0),max=high+pad;
+  const Y=scaleY(sc,left,right,top,bottom,min,max,g.yTitle);
+  const a=rmsf?-.5:domain[0],b=rmsf?N-.5:domain[1];
+  const X=v=>a===b?(left+right)/2:left+(right-left)*(v-a)/(b-a);
+  const at=i=>X(rmsf?i:g.x[i]);
+  if(rmsf){
+    let last=-Infinity;
+    for(let i=0;i<N;){
+      let j=i+1;
+      while(j<N&&g.chains[j]===g.chains[i])j++;
+      const l=X(i-.5),r=X(j-.5),span=r-l;
+      const name='Chain '+g.chains[i],ids=g.residueLabels||g.x;
+      const range=name+'  ('+ids[i]+'–'+ids[j-1]+')';
+      const tag=measure(range,10,true)<span-5?range:measure(name,10,true)<span-4?name:g.chains[i];
+      if(measure(tag,10,true)>span+2)throw Error('单链区间过密，无法同时显示链标。');
+      sc.rect(l+.5,top-19,Math.max(.5,span-1),14,'#EAF1F4');
+      sc.text(tag,(l+r)/2,top-12,10,'middle',true);
+      const label=k=>g.residueLabels?.[k]??String(g.x[k]);
+      const endWidth=measure(label(j-1),9,false);
+      for(let k=i;k<j;k++){
+        const w=measure(label(k),9,false),pos=at(k);
+        if(k!==i&&k!==j-1&&(g.x[k]%20||pos+w/2+9>at(j-1)-endWidth/2))continue;
+        if(pos-w/2<last+6)continue;
+        sc.line(pos,bottom,pos,bottom+4);sc.text(label(k),pos,bottom+14,9,'middle');
+        last=pos+w/2;
+      }
+      i=j;
+    }
+  }else{
+    for(const t of a===b?[a]:ticks(a,b,8)){
+      sc.line(X(t),bottom,X(t),bottom+4);sc.text(formatTick(t),X(t),bottom+14,9.5,'middle');
+    }
+  }
+  rows.forEach(r=>{
+    let pts=[];
+    const finish=()=>{pathLine(sc,pts,r.color);pts=[];};
+    r.values.forEach((v,i)=>{
+      if(g.breakBefore?.[i]||!Number.isFinite(v))finish();
+      if(Number.isFinite(v))pts.push([at(i),Y(v)]);
+    });
+    finish();
+  });
+  sc.text(g.xTitle,(left+right)/2,bottom+34,11,'middle',true);
+  if(o.window)notes(sc,['Mean per '+o.window+' ns interval. Non-overlapping windows.'],18,bottom+49);
+  sc.height=Math.ceil(bottom+(o.window?75:49));
+  return sc;
+}
+function drawFigure(g,o,measure){
+  if(!isMulti(g))return scene(g,o,measure);
+  const rows=selectedRows(g,o);
+  if(!rows.length||rows.length>8)throw Error('请勾选 1–8 条数据系列。');
+  if(rows.some(r=>!displayAllowed(r.label))||new Set(rows.map(r=>r.label)).size!==rows.length)throw Error('请给所选系列填写不重复的有效图签。');
+  if(g.kind==='profile')return profileFigure(g,o,rows,measure);
+  if(g.kind==='esp')return espFigure(g,o,rows,measure);
+  return motionFigure(g,o,rows,measure);
+}
+function statisticsTSV(g,o){
+  if(!isMulti(g))return auditText(g,o);
+  const field=v=>typeof v==='string'?v.replace(/[\t\n\r]/g,' ').replace(/^[=+\-@]/,"'$&"):v??'';
+  const data=[],append=r=>data.push(r.map(field).join('\t'));
+  const profile=g.kind==='profile',esp=g.kind==='esp',rmsf=g.kind==='rmsf';
+  const xs=profile?g.fungi.map(f=>f.name):esp?g.bins[o.bin].edges.slice(0,-1):g.x;
+  const blocks=o.window?timeBlocks(g.x,g.rows,o.window):null;
+  const prefix=profile?['fungus','label','shown']:esp?['lower_kcal/mol','upper_kcal/mol']:rmsf?['chain','residue','insertion']:['time_ns'];
+  if(blocks)prefix.push('time_block_center_ns');
+  append([...prefix,...g.rows.flatMap((r,i)=>{
+    const tag=[r.name,o.labels[i],o.show[i]?'shown':'hidden',o.colors[i]].join(' / ');
+    if(blocks)return [tag+' / raw '+g.yTitle,tag+' / '+o.window+' ns mean '+g.yTitle];
+    return profile?[tag+' / raw %',tag+' / plotted %']:[tag+' / '+(esp?'area %':g.yTitle)];
+  })]);
+  xs.forEach((x,i)=>{
+    const keys=profile?[x,o.flabels[i],+o.fungi[i]]:esp?[x,g.bins[o.bin].edges[i+1]]:rmsf?[g.chains[i],x,g.insertionCodes?.[i]]:[x];
+    const k=blocks?Math.min(blocks.length-1,Math.floor((x-g.x[0])/o.window+1e-9)):null;
+    if(blocks)keys.push(blocks[k].x);
+    append([...keys,...g.rows.flatMap((r,j)=>{
+      const value=esp?g.bins[o.bin].series[j].values[i]:r.values[i];
+      if(blocks)return [value,blocks[k].values[j]];
+      return profile?[value,value==null?null:Math.max(0,value)]:[value];
+    })]);
+  });
+  return '\uFEFF'+data.join('\r\n')+'\r\n';
+}
+
+const DATA={"groups":[{"kind":"inhibition","name":"示例甲","title":"B.c inhibition (simulated)","ck":[49,50,51],"rows":[{"name":"A1","compound":"A1","label":"2a","values":[35,36,37],"mean":28.000000000000004,"sd":2.0000000000000018,"displayName":true},{"name":"A2","compound":"A2","label":"2b","values":[12,14,16],"mean":72,"sd":4.0000000000000036,"displayName":true},{"name":"A3","compound":"A3","label":"2c","values":[46,48,49],"mean":4.666666666666667,"sd":3.0550504633038904,"displayName":true},{"name":"A4","compound":"A4","label":"2d","values":[23,25,27],"mean":50,"sd":4.0000000000000036,"displayName":true},{"name":"A5","compound":"A5","label":"2e","values":[40,44,46],"mean":13.33333333333333,"sd":6.110100926607785,"displayName":true}],"source":"模拟数据","titleFungus":"Growth","naming":{"mode":"abbr","entries":[{"fallback":"Growth","zh":"示例甲","latin":"Botanica clara","abbr":"B.c"}]},"id":"01-inhibition"},{"kind":"fit","name":"示例甲 / A1","fungus":"示例甲","compound":"A1","unit":"μM","rows":[{"dose":1,"label":"1","name":"1","values":[0.07833333333333338,0.06666666666666667,0.05499999999999995],"mean":6.666666666666667,"sd":1.1666666666666712},{"dose":2,"label":"2","name":"2","values":[0.14500000000000005,0.13333333333333333,0.12166666666666662],"mean":13.333333333333334,"sd":1.1666666666666712},{"dose":4,"label":"4","name":"4","values":[0.2783333333333334,0.26666666666666666,0.25499999999999995],"mean":26.666666666666668,"sd":1.1666666666666712},{"dose":8,"label":"8","name":"8","values":[0.5116666666666666,0.5,0.48833333333333334],"mean":50,"sd":1.166666666666663},{"dose":16,"label":"16","name":"16","values":[0.7283333333333334,0.7166666666666667,0.705],"mean":71.66666666666667,"sd":1.1666666666666712},{"dose":32,"label":"32","name":"32","values":[0.8616666666666667,0.85,0.8383333333333333],"mean":85,"sd":1.1666666666666712},{"dose":64,"label":"64","name":"64","values":[0.9283333333333333,0.9166666666666666,0.9049999999999999],"mean":91.66666666666666,"sd":1.1666666666666712}],"digits":3,"titleFungus":"F1","titleCompound":"2a","title":"B.c / 2a   EC50 regression","fit":{"method":"linear","n":21,"levels":7,"df":19,"critical":2.0930240544083065,"slope":5.259719483571657,"intercept":0.17857142857142883,"r2":0.9749224812895056,"logEC50":0.9166702875482133,"logLower":0.8702358602622711,"logUpper":0.9632667584972073,"ec50":8.254110670115507,"lower":7.417129475800226,"upper":9.18896840986767,"warnings":[],"equation":"Y = 5.259719*X + 0.1785714"},"source":"模拟数据","naming":{"mode":"abbr","entries":[{"fallback":"F1","zh":"示例甲","latin":"Botanica clara","abbr":"B.c"}]},"renamed":true,"id":"02-fit"},{"kind":"profile","name":"跨真菌抑制率（模拟数据）","title":"Growth inhibition (%) (simulated)","fungi":[{"name":"示例甲","label":"B.c","selected":true},{"name":"示例乙","label":"A.b","selected":true},{"name":"示例丙","label":"I.p","selected":true},{"name":"示例丁","label":"D.l","selected":true},{"name":"示例戊","label":"E.f","selected":true}],"rows":[{"name":"A1","compound":"A1","label":"2a","selected":true,"values":[87,72,51,89,67],"displayName":true},{"name":"A2","compound":"A2","label":"2b","selected":true,"values":[62,91,74,55,81],"displayName":true},{"name":"A3","compound":"A3","label":"2c","selected":true,"values":[48,56,88,77,49],"displayName":true}],"omitted":[],"source":"模拟数据","naming":{"mode":"abbr","entries":[{"fallback":"F01","zh":"示例甲","latin":"Botanica clara","abbr":"B.c"},{"fallback":"F02","zh":"示例乙","latin":"Alba brevis","abbr":"A.b"},{"fallback":"F03","zh":"示例丙","latin":"Illustrata prima","abbr":"I.p"},{"fallback":"F04","zh":"示例丁","latin":"Didactica luna","abbr":"D.l"},{"fallback":"F05","zh":"示例戊","latin":"Exemplaria ficta","abbr":"E.f"}]},"id":"03-profile"},{"kind":"ec50","name":"示例甲","fungus":"示例甲","unit":"μM","digits":3,"pending":false,"rows":[{"name":"A1","label":"2a","values":[],"mean":8.254110670115507,"lower":7.417129475800226,"upper":9.18896840986767,"method":"linear","r2":0.9749224812895056,"warning":"","origin":"直线拟合","displayName":true},{"name":"A2","label":"2b","values":[],"mean":15.733950970434623,"lower":13.461572932465474,"upper":18.716819537214526,"method":"linear","r2":0.9544384157276783,"warning":"","origin":"直线拟合","displayName":true}],"titleFungus":"F1","title":"B.c   EC50","source":"模拟数据","naming":{"mode":"abbr","entries":[{"fallback":"F1","zh":"示例甲","latin":"Botanica clara","abbr":"B.c"}]},"id":"04-ec50"},{"kind":"dose","name":"示例甲 / A1","fungus":"示例甲","compound":"A1","unit":"μM","rows":[{"dose":1,"label":"1","name":"1","values":[0.07833333333333338,0.06666666666666667,0.05499999999999995],"mean":6.666666666666667,"sd":1.1666666666666712},{"dose":2,"label":"2","name":"2","values":[0.14500000000000005,0.13333333333333333,0.12166666666666662],"mean":13.333333333333334,"sd":1.1666666666666712},{"dose":4,"label":"4","name":"4","values":[0.2783333333333334,0.26666666666666666,0.25499999999999995],"mean":26.666666666666668,"sd":1.1666666666666712},{"dose":8,"label":"8","name":"8","values":[0.5116666666666666,0.5,0.48833333333333334],"mean":50,"sd":1.166666666666663},{"dose":16,"label":"16","name":"16","values":[0.7283333333333334,0.7166666666666667,0.705],"mean":71.66666666666667,"sd":1.1666666666666712},{"dose":32,"label":"32","name":"32","values":[0.8616666666666667,0.85,0.8383333333333333],"mean":85,"sd":1.1666666666666712},{"dose":64,"label":"64","name":"64","values":[0.9283333333333333,0.9166666666666666,0.9049999999999999],"mean":91.66666666666666,"sd":1.1666666666666712}],"digits":3,"titleFungus":"F1","titleCompound":"2a","title":"B.c / 2a   Inhibition by concentration (μM)","source":"模拟数据","naming":{"mode":"abbr","entries":[{"fallback":"F1","zh":"示例甲","latin":"Botanica clara","abbr":"B.c"}]},"renamed":true,"id":"05-dose"}],"options":[{"direction":"vertical","error":"sd","adjust":"none","ref":"ck","values":true,"sign":true,"ns":true,"legend":true,"colors":["#89A6BB","#89A6BB","#89A6BB","#89A6BB","#89A6BB"],"show":[true,true,true,true,true],"labels":["2a","2b","2c","2d","2e"],"title":"B.c inhibition (simulated)","fungusMode":"abbr","fungusPrefix":"B.c","fungusFace":"latin"},{"direction":"vertical","error":"sd","adjust":"none","ref":"none","values":true,"sign":true,"ns":true,"legend":true,"colors":["#454B87","#B33422","#5B7314","#E09C1B","#89A6BB","#D9700E","#EEBE04"],"show":[true,true,true,true,true,true,true],"labels":["1","2","4","8","16","32","64"],"title":"B.c / 2a   EC50 regression","fungusMode":"abbr","fungusPrefix":"B.c","fungusFace":"latin"},{"direction":"vertical","error":"sd","adjust":"none","ref":"none","values":false,"sign":true,"ns":true,"legend":true,"colors":["#454B87","#B33422","#5B7314"],"show":[true,true,true],"labels":["2a","2b","2c"],"title":"Growth inhibition (%) (simulated)","view":"radar","fungi":[true,true,true,true,true],"flabels":["B.c","A.b","I.p","D.l","E.f"],"fungusMode":"abbr"},{"direction":"vertical","error":"sd","adjust":"none","ref":"none","values":true,"sign":true,"ns":true,"legend":true,"colors":["#454B87","#454B87"],"show":[true,true],"labels":["2a","2b"],"title":"B.c   EC50","fungusMode":"abbr","fungusPrefix":"B.c","fungusFace":"latin"},{"direction":"vertical","error":"sd","adjust":"none","ref":"none","values":true,"sign":true,"ns":true,"legend":true,"colors":["#5B7314","#5B7314","#5B7314","#5B7314","#5B7314","#5B7314","#5B7314"],"show":[true,true,true,true,true,true,true],"labels":["1","2","4","8","16","32","64"],"title":"B.c / 2a   Inhibition by concentration (μM)","fungusMode":"abbr","fungusPrefix":"B.c","fungusFace":"latin"}],"dpi":300,"cards":[["A1",{"mw":78.11399999999999,"png":"data:image/png;base64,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","formula":"C6H6","revision":1}],["A2",{"mw":94.11299999999999,"png":"data:image/png;base64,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","formula":"C6H6O","revision":1}]]};
+const $=id=>document.getElementById(id);
+const types={inhibition:'抑制率',ec50:'EC50',dose:'浓度与抑制率',fit:'回归拟合',profile:'雷达图与折线图',esp:'ESP',rmsf:'RMSF',rmsd:'RMSD',trend:'折线图'};
+const putText=(el,s)=>{el.textContent=s;return el};
+const make=(tag,text)=>putText(document.createElement(tag),text);
+const measure=measurer(document.createElement('canvas').getContext('2d'));
+let state,chart,last,active,xml;
+function optionAt(select,text,value){$(select).add(new Option(text,value))}
+DATA.groups.forEach((v,i)=>optionAt('group',(i+1)+'　'+types[v.kind]+' / '+v.name,i));
+const hasFits=DATA.groups.some(g=>g.kind==='fit');
+if(hasFits){
+  $('fitBox').hidden=false;
+  optionAt('fitSelect','选择编号、真菌与拟合方法','');
+  $('fitSelect').options[0].disabled=true;
+  DATA.groups.forEach((g,i)=>{
+    if(g.kind==='fit')optionAt('fitSelect',g.compound+'   /   '+g.fungus+'   /   '+(g.fit.method==='sigmoid'?'4PL':'直线')+'   ·   #'+(i+1),i);
+  });
+  $('fitSelect').onchange=()=>{$('group').value=$('fitSelect').value;setup()};
+}
+const structureMap=new Map(DATA.cards||[]),floating=$('structureCard');
+$('embedded').hidden=!structureMap.size;
+let pinned=null,anchor=null,hideTimer;
+function hideCard(){
+  clearTimeout(hideTimer);floating.hidden=true;anchor=pinned=null;
+}
+function delayHide(){
+  clearTimeout(hideTimer);
+  if(!pinned)hideTimer=setTimeout(hideCard,160);
+}
+function positionCard(){
+  if(!anchor||floating.hidden)return;
+  const a=anchor.getBoundingClientRect(),w=floating.offsetWidth,h=floating.offsetHeight;
+  const margin=$('figure').getBoundingClientRect().left;
+  // On wide displays, keep the entire plot visible while inspecting a structure.
+  let x=(anchor.closest('#figure')||anchor===$('currentCompound'))&&margin>w+20?margin-w-12:a.right+10;
+  if(x+w>innerWidth-10)x=a.left-w-10;
+  floating.style.left=Math.max(10,Math.min(innerWidth-w-10,x))+'px';
+  floating.style.top=Math.max(10,Math.min(innerHeight-h-10,(a.top+a.bottom-h)/2))+'px';
+}
+function showCard(el,fix=false){
+  if(pinned&&!fix)return;
+  const code=el.dataset.compound,record=structureMap.get(code);
+  if(!record)return;
+  clearTimeout(hideTimer);
+  if(fix&&pinned===el){hideCard();return;}
+  pinned=fix?el:null;anchor=el;
+  putText($('cardCode'),code);
+  $('structure').alt=code+' 的二维结构';$('structure').src=record.png;
+  putText($('formula'),record.formula);
+  putText($('weight'),'分子量 '+record.mw.toFixed(3));
+  putText($('revision'),(record.revision?'结构版本 '+record.revision+'　':'')+(fix?'已固定 · 按 Esc 关闭':'点击编号固定此卡片'));
+  floating.hidden=false;positionCard();
+}
+function linkCard(el,key){
+  if(!structureMap.has(key))return;
+  el.dataset.compound=key;el.classList.add('molecule');el.setAttribute('tabindex','0');
+  el.setAttribute('role','button');el.setAttribute('aria-label',key+' 的结构和分子量');
+  el.onmouseenter=el.onfocus=()=>showCard(el);
+  el.onmouseleave=el.onblur=delayHide;
+  el.onclick=ev=>{ev.preventDefault();ev.stopPropagation();showCard(el,true)};
+  el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();showCard(el,true)}};
+}
+function identity(row){
+  if(['fit','dose'].includes(chart.kind))return chart.compound;
+  if(row&&['ec50','inhibition','profile','esp'].includes(chart.kind))return row.compound??row.name;
+  return null;
+}
+floating.onmouseenter=()=>clearTimeout(hideTimer);floating.onmouseleave=delayHide;
+$('cardClose').onclick=hideCard;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCard()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.molecule,#structureCard'))hideCard()});
+addEventListener('resize',positionCard);
+addEventListener('scroll',positionCard,true);
+$('dpi').value=String(DATA.dpi);
+function readColor(){
+  const idx=$('targetColor').value;
+  const c=state.colors[idx==='all'?0:Number(idx)];
+  $('hex').value=c;$('picker').value=c;putText($('colorHint'),'');
+}
+function changeColor(input){
+  try{
+    const c=asColor(input),idx=$('targetColor').value;
+    if(idx==='all')state.colors.fill(c);else state.colors[+idx]=c;
+    readColor();redraw();
+  }catch(e){putText($('colorHint'),e.message)}
+}
+for(const c of palette){
+  const b=make('button','');b.style.backgroundColor=c;b.title=c;b.setAttribute('aria-label',c);
+  b.onclick=()=>changeColor(c);$('swatches').append(b);
+}
+$('picker').oninput=()=>changeColor($('picker').value);
+$('applyColor').onclick=()=>changeColor($('hex').value);
+$('hex').onkeydown=e=>{if(e.key==='Enter')changeColor($('hex').value)};
+$('targetColor').onchange=readColor;
+$('resetColors').onclick=()=>{state.colors=configure(chart).colors;readColor();redraw()};
+$('windowSize').onchange=()=>{state.window=Number($('windowSize').value);redraw()};
+$('view').onchange=()=>{state.view=$('view').value;redraw()};
+$('fungusMode').onchange=()=>{
+  switchFungusMode(chart,state,$('fungusMode').value);
+  $('title').value=state.title;
+  document.querySelectorAll('#fungi input[type=text]').forEach((el,i)=>el.value=state.flabels[i]);
+  redraw();
+};
+$('bin').onchange=()=>{state.bin=$('bin').value;redraw()};
+function setup(){
+  hideCard();
+  active=+$('group').value;chart=DATA.groups[active];state=DATA.options[active];
+  $('fungusModeBox').hidden=!chart.naming;
+  $('fungusMode').value=state.fungusMode||'abbr';
+  const fit=chart.kind==='fit',tests=chart.kind==='inhibition'||chart.kind==='dose';
+  if(hasFits)$('fitSelect').value=fit?String(active):'';
+  const current=identity(null);
+  $('currentCompound').hidden=!structureMap.has(current);
+  if(structureMap.has(current)){
+    putText($('currentCompound'),current+' · 结构');linkCard($('currentCompound'),current);
+  }
+  $('structureHelp').hidden=!chart.rows.some(r=>structureMap.has(identity(r)));
+  $('testSettings').hidden=$('sigBox').hidden=$('nsBox').hidden=!tests;
+  const profile=chart.kind==='profile',multi=isMulti(chart);
+  $('dir').hidden=fit||multi;$('chooser').hidden=$('tsv').hidden=fit;$('valBox').hidden=fit||multi&&!profile;
+  putText($('legendName'),multi?'图例':'图注');
+  putText($('itemName'),profile?'化合物（选 2–3 种）':multi?'展示系列':'展示项目');
+  $('windowBox').hidden=state.window==null;
+  $('windowSize').value=String(state.window||0);
+  $('profileType').hidden=$('fungusBox').hidden=!profile;$('binBox').hidden=chart.kind!=='esp';
+  $('targetColor').replaceChildren();
+  optionAt('targetColor','统一设置全部颜色','all');
+  const colorNames=fit?['回归线','观测点']:chart.rows.map(r=>r.name);
+  colorNames.forEach((n,i)=>optionAt('targetColor',n,i));
+  $('targetColor').value=multi||fit?'0':'all';readColor();
+  $('fungi').replaceChildren();
+  if(profile){
+    $('view').value=state.view;
+    chart.fungi.forEach((a,i)=>{
+      const row=document.createElement('label'),box=document.createElement('input'),alias=document.createElement('input');
+      box.type='checkbox';box.checked=state.fungi[i];box.onchange=()=>{state.fungi[i]=box.checked;redraw()};
+      alias.type='text';alias.value=state.flabels[i];alias.setAttribute('aria-label',a.name+' 真菌图签');
+      alias.oninput=()=>{state.flabels[i]=alias.value;redraw()};
+      row.append(box,make('span',a.name),alias);$('fungi').append(row);
+    });
+  }
+  $('bin').replaceChildren();
+  if(chart.bins){
+    for(const width of Object.keys(chart.bins))optionAt('bin',width+' kcal/mol',width);
+    $('bin').value=state.bin;
+  }
+  $('title').value=state.title;
+  $('ref').replaceChildren();optionAt('ref','不做检验','none');
+  if(chart.ck)optionAt('ref','本组 CK（n = '+chart.ck.length+'）','ck');
+  if(tests)chart.rows.forEach((a,i)=>optionAt('ref',a.name+(chart.kind==='dose'?' '+chart.unit:''),i));
+  $('ref').value=state.ref;$('adjust').value=state.adjust;$('uncert').value=state.error;
+  for(const k of ['sign','values','legend','ns'])$(k).checked=state[k];
+  putText($('subject'),types[chart.kind]+'   '+chart.name);
+  putText($('source'),'数据来源　'+chart.source);
+  const items=$('items');items.replaceChildren();
+  if(!fit)chart.rows.forEach((a,i)=>{
+    const row=document.createElement('label'),box=document.createElement('input'),alias=document.createElement('input');
+    box.type='checkbox';box.checked=state.show[i];box.onchange=()=>{state.show[i]=box.checked;redraw()};
+    alias.type='text';alias.value=state.labels[i];alias.setAttribute('aria-label',a.name+' 图签');
+    alias.oninput=()=>{state.labels[i]=alias.value;redraw()};
+    const name=make('span',a.name);
+    if(chart.kind!=='dose')linkCard(name,identity(a));
+    row.append(box,name,alias);items.append(row);
+  });
+  redraw();
+}
+function displayP(v){return v==null?'—':v===0?'< 1e-300':v<.0001?v.toExponential(3):v.toPrecision(4)}
+function fontAvailable(family='Arial'){
+  const probe=document.createElement('canvas').getContext('2d');
+  const width=font=>{probe.font='20px '+font;return probe.measureText('WmQ013#Mn').width};
+  return width('"'+family+'", monospace')===width('"'+family+'", serif');
+}
+function info(){
+  const area=$('detail'),table=document.createElement('table');
+  const note=[],warning=[];
+  const add=(labels,head=false,omit=false)=>{
+    const tr=document.createElement('tr');if(omit)tr.className='omit';
+    labels.forEach(a=>tr.append(make(head?'th':'td',a)));table.append(tr);
+    return tr;
+  };
+  const t=chart.kind,ec=t==='ec50',fit=t==='fit';
+  $('equation').hidden=true;
+  putText($('statsTitle'),fit?'回归统计':ec?'EC50 和置信区间':'各项统计与检验');
+  if(isMulti(chart)){
+    const activeRows=chart.rows.map((r,i)=>({...r,index:i})).filter(r=>state.show[r.index]);
+    if(t==='profile'){
+      putText($('statsTitle'),'原始抑制率均值（%）');
+      const title=add(['真菌',...activeRows.map(r=>r.name)],true);
+      activeRows.forEach((r,i)=>linkCard(title.cells[i+1],identity(r)));
+      chart.fungi.forEach((f,j)=>add([f.name,...activeRows.map(r=>r.values[j]==null?'—':r.values[j].toFixed(2)+'%')],false,!state.fungi[j]));
+      note.push('按化合物名称对齐各真菌。折线按表中顺序连接不同类别。缺测不补零。');
+      if(activeRows.some(r=>r.values.some((x,i)=>state.fungi[i]&&x<0)))note.push('图中负抑制率按 0% 展示，表中保留原值。');
+    }else if(t==='esp'){
+      putText($('statsTitle'),'各区间表面积占比');
+      const {edges,series}=chart.bins[state.bin];
+      const title=add(['区间 (kcal/mol)',...activeRows.map(r=>r.name)],true);
+      activeRows.forEach((r,i)=>linkCard(title.cells[i+1],identity(r)));
+      edges.slice(1).forEach((e,i)=>add([edges[i]+' 至 '+e,...activeRows.map(r=>series[r.index].values[i].toFixed(4)+'%')]));
+      add(['合计',...activeRows.map(r=>series[r.index].values.reduce((a,b)=>a+b,0).toFixed(4)+'%')],true);
+      note.push('每个化合物使用各自的总表面积作分母。'+chart.profiles.map(p=>p.name+'  '+p.area_A2.toFixed(5)+' Å²').join('　'));
+      warning.push(...Object.values(chart.unavailable||{}));
+    }else{
+      putText($('statsTitle'),'系列统计 · '+chart.yTitle);
+      add(['数据系列','有效点数','最小值','最大值','均值'],true);
+      for(const r of activeRows){
+        let vmin=Infinity,vmax=-Infinity,sum=0,n=0;
+        for(const v of r.values)if(Number.isFinite(v)){vmin=Math.min(vmin,v);vmax=Math.max(vmax,v);sum+=v;n++;}
+        add([r.name,n,short(vmin),short(vmax),short(sum/n)]);
+      }
+      if(t==='rmsf')note.push('按链名、原残基号和插入码对齐。共 '+chart.x.length+' 个残基位置。链间及缺失位置断开。');
+      else note.push(state.window?'图中为 '+state.window+' ns 不重叠分段均值。下表概括原始数据，导出明细同时保留原始值和分段均值。':'横轴使用原时间点，保留波动，缺失位置不插值。');
+      if(chart.yTitle==='Hydrogen bonds'&&!state.window)note.push('显示逐帧整数氢键数。重叠处混色，无平滑。可在上方改选时间窗均值。');
+      if(t==='rmsd')note.push('BB fit 表示在蛋白主链拟合坐标系下计算配体偏移，self fit 仅反映配体内部构象变化。');
+    }
+    if(new Set(activeRows.map(r=>state.colors[r.index])).size<activeRows.length)warning.push('有系列使用了相同的颜色，可以单独调整。');
+  }else if(fit){
+    const f=chart.fit,sigmoid=f.method==='sigmoid';
+    const num=x=>nfmt(x,chart.digits);
+    add(['化合物','方法','观测数','EC50 ('+chart.unit+')','95% 置信区间 ('+chart.unit+')','R²',...(sigmoid?[]:['斜率','截距'])],true);
+    const result=add([chart.compound,sigmoid?'S 型 · 4PL':'直线',f.n,
+      f.ec50==null?'—':num(f.ec50),f.lower==null||f.upper==null?'—':num(f.lower)+' – '+num(f.upper),
+      r2Label(f.r2),...(sigmoid?[]:[short(f.slope),short(f.intercept)])]);
+    linkCard(result.cells[0],chart.compound);
+    if(!sigmoid){
+      $('equation').hidden=false;
+      putText($('equation'),linearEquation(f)+'　　X = log₁₀(浓度 / '+chart.unit+')，Y = 10 × 抑制率小数。图中纵坐标换算为百分数。');
+    }
+    note.push('回归使用全部有效观测。EC50 按绝对抑制率 50% 确定。仅在可估计且位于实测范围内时用橙点标示。');
+    if(sigmoid&&!chart.curvePoints?.length)warning.push('无法可靠绘制 S 型曲线，仅显示实测点。');
+    warning.push(...f.warnings);
+  }else{
+    if(ec){
+      add(['化合物','图签','EC50 ('+chart.unit+')','95% 下限','95% 上限','R²','来源'],true);
+      note.push('误差棒表示 95% 置信区间。单个 EC50 估计值及其区间不能用于独立样本 t 检验。');
+      if(chart.pending)warning.push('原表缺少浓度单位，请核对后再用于论文。');
+    }else{
+      add([t==='dose'?'浓度 ('+chart.unit+')':'处理','n','抑制率','± '+state.error.toUpperCase()+' (百分点)','原始 P','采用 P','标记或说明'],true);
+      if(state.ref!=='none'){
+        const base=state.ref==='ck'?'CK':chart.rows[+state.ref].name;
+        note.push('双侧独立样本 Student t 检验，假定等方差。以 '+base+' 为基准，比较'+(t==='dose'?'各次抑制率。':'各次实测读数。'));
+        if(state.adjust==='holm')note.push('Holm 校正使用整组有效比较。隐藏项目不影响 P 值。');
+        if(state.ref==='ck'&&chart.ck.length<2)warning.push('本组 CK 只有一个读数，无法做两样本检验。');
+      }else note.push('当前未做检验。可指定同组的一项作为比较基准。');
+      note.push('误差棒反映重复间变异。技术重复不能直接视作独立样本。');
+    }
+    for(const z of describe(chart,state)){
+      const entry=add(ec?[z.name,z.label,nfmt(z.mean,chart.digits),z.lower==null?'—':nfmt(z.lower,chart.digits),z.upper==null?'—':nfmt(z.upper,chart.digits),r2Label(z.r2),z.origin]:
+        [z.name,z.n,z.mean.toFixed(2)+'%',(z.upper-z.mean).toFixed(2),displayP(z.p),displayP(z.used),z.target?'基准':z.reason||z.code||'—'],false,!state.show[z.index]);
+      if(t!=='dose')linkCard(entry.cells[0],identity(z));
+      if(z.warning&&state.show[z.index])warning.push(z.name+' '+z.warning);
+    }
+  }
+  if(!isMulti(chart)&&!ec&&chart.rows.some(r=>r.mean<0))note.push('负抑制率只在图中显示为 0%，统计保留原值。');
+  if(chart.omitted)warning.push(...chart.omitted);
+  if(!fontAvailable())warning.push('当前系统可能缺少 Arial 字体。请在已安装 Arial 的设备上导出。');
+  const latin=state.fungusFace||state.flabels?.some((v,i)=>state.fungi[i]&&fungusFace(chart.naming?.entries[i],state.fungusMode,v));
+  putText($('styleInfo'),latin?'210 mm　 Arial + Times New Roman　 1 pt':'210 mm　 Arial　 1 pt');
+  if(latin&&!fontAvailable('Times New Roman'))warning.push('未检测到 Times New Roman，拉丁名将使用后备衬线字体。');
+  area.replaceChildren(table);
+  $('hint').className=warning.length?'warn':'';
+  putText($('hint'),[...new Set([...warning,...note])].join('\n'));
+}
+function redraw(){
+  hideCard();
+  putText($('error'),'');
+  $('vertical').setAttribute('aria-pressed',state.direction==='vertical');
+  $('horizontal').setAttribute('aria-pressed',state.direction==='horizontal');
+  putText($('count'),state.show.filter(Boolean).length+' / '+state.show.length);
+  $('sign').disabled=$('adjust').disabled=state.ref==='none';
+  $('ns').disabled=state.ref==='none'||!state.sign;
+  document.querySelectorAll('#items span').forEach((el,i)=>el.style.borderColor=state.colors[i]);
+  if(state.fungi)putText($('areaCount'),state.fungi.filter(Boolean).length+' / '+state.fungi.length);
+  info();
+  try{
+    last=drawFigure(chart,state,measure);xml=svg(last);
+    $('figure').innerHTML=structureMap.size?svg(last,true):xml;
+    if(structureMap.size){
+      $('figure').querySelectorAll('[data-row]').forEach(el=>{
+        if(chart.kind!=='dose')linkCard(el,identity(chart.rows[Number(el.dataset.row)]));
+      });
+      if(['fit','dose'].includes(chart.kind)&&state.title)linkCard($('figure').querySelector('[data-title-suffix]')||$('figure').querySelector('text'),chart.compound);
+    }
+    $('svg').disabled=$('png').disabled=false;
+  }catch(e){
+    last=null;xml='';
+    const p=make('div',e.message);p.className='empty';$('figure').replaceChildren(p);
+    $('svg').disabled=$('png').disabled=true;
+  }
+}
+$('group').onchange=setup;
+for(const id of ['values','sign','legend','ns'])$(id).onchange=()=>{state[id]=$(id).checked;redraw()};
+for(const id of ['ref','adjust','uncert'])$(id).onchange=()=>{state[id==='uncert'?'error':id]=$(id).value;redraw()};
+$('title').oninput=()=>{state.title=$('title').value.trim();redraw()};
+for(const name of ['vertical','horizontal'])$(name).onclick=()=>{state.direction=name;redraw()};
+for(const key of ['all','none','invert'])$(key).onclick=()=>{
+  state.show=state.show.map(x=>key==='invert'?!x:key==='all');
+  document.querySelectorAll('#items input[type=checkbox]').forEach((c,i)=>{c.checked=state.show[i]});redraw();
+};
+function save(blob,name){
+  const link=document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function filename(){const suffix=state.view?state.view+'-'+state.fungi.filter(Boolean).length:state.bin?state.bin+'kcal':isMulti(chart)?state.window?'mean-'+state.window+'ns':'lines':state.direction;return chart.id+(chart.kind==='fit'?'':'-'+suffix+'-'+state.show.filter(Boolean).length)}
+$('svg').onclick=()=>save(new Blob([xml],{type:'image/svg+xml;charset=utf-8'}),filename()+'.svg');
+$('tsv').onclick=()=>save(new Blob([statisticsTSV(chart,state)],{type:'text/tab-separated-values;charset=utf-8'}),filename()+'.tsv');
+$('png').onclick=async()=>{
+  const dpi=+$('dpi').value,name=filename();$('png').disabled=true;
+  try{
+    const canvas=paint(last,(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},dpi);
+    const raw=await new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(Error('PNG 导出失败，请减少项目或降低分辨率。')),'image/png'));
+    const bytes=pngDpi(new Uint8Array(await raw.arrayBuffer()),dpi);
+    save(new Blob([bytes],{type:'image/png'}),name+'.png');canvas.width=canvas.height=1;
+  } catch(e){putText($('error'),e.message)}finally{$('png').disabled=!last;}
+};
+setup();
+</script></body></html>

@@ -1,0 +1,3 @@
+﻿group	kind	original	label	shown	unit	mean	error_type	low	high	n	reference	reference_n	t	df	p	adjustment	p_used	symbol	note	plotted_mean	color	method	R²
+示例甲	ec50	A1	2a	1	μM	8.254110670115507	95% CI	7.417129475800226	9.18896840986767											8.254110670115507	#454B87	linear	0.9749224812895056
+示例甲	ec50	A2	2b	1	μM	15.733950970434623	95% CI	13.461572932465474	18.716819537214526											15.733950970434623	#454B87	linear	0.9544384157276783

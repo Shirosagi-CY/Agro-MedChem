@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="118.53333mm" viewBox="0 0 595.2755905511812 336" font-family="Arial" stroke-width="1">
+<rect x="0" y="0" width="595.2755905511812" height="336" fill="#ffffff"/>
+<text x="57" y="19" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="15" font-weight="normal" text-anchor="start" dy="0.34em" fill="#000000">B.c</text>
+<text x="82.86999969482422" y="19" font-family="Arial" font-size="15" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">/ 2a   Inhibition by concentration (μM)</text>
+<line x1="105.72555900934175" y1="266" x2="105.72555900934175" y2="268" stroke="#000000" stroke-width="1"/>
+<line x1="203.17667702802527" y1="266" x2="203.17667702802527" y2="268" stroke="#000000" stroke-width="1"/>
+<line x1="300.62779504670874" y1="266" x2="300.62779504670874" y2="268" stroke="#000000" stroke-width="1"/>
+<line x1="398.07891306539227" y1="266" x2="398.07891306539227" y2="268" stroke="#000000" stroke-width="1"/>
+<line x1="495.53003108407574" y1="266" x2="495.53003108407574" y2="268" stroke="#000000" stroke-width="1"/>
+<line x1="57" y1="266" x2="57" y2="270" stroke="#000000" stroke-width="1"/>
+<text x="57" y="280" font-family="Arial" font-size="10" font-weight="normal" text-anchor="middle" dy="0.34em" fill="#000000">0</text>
+<line x1="154.4511180186835" y1="266" x2="154.4511180186835" y2="270" stroke="#000000" stroke-width="1"/>
+<text x="154.4511180186835" y="280" font-family="Arial" font-size="10" font-weight="normal" text-anchor="middle" dy="0.34em" fill="#000000">20</text>
+<line x1="251.902236037367" y1="266" x2="251.902236037367" y2="270" stroke="#000000" stroke-width="1"/>
+<text x="251.902236037367" y="280" font-family="Arial" font-size="10" font-weight="normal" text-anchor="middle" dy="0.34em" fill="#000000">40</text>
+<line x1="349.3533540560505" y1="266" x2="349.3533540560505" y2="270" stroke="#000000" stroke-width="1"/>
+<text x="349.3533540560505" y="280" font-family="Arial" font-size="10" font-weight="normal" text-anchor="middle" dy="0.34em" fill="#000000">60</text>
+<line x1="446.804472074734" y1="266" x2="446.804472074734" y2="270" stroke="#000000" stroke-width="1"/>
+<text x="446.804472074734" y="280" font-family="Arial" font-size="10" font-weight="normal" text-anchor="middle" dy="0.34em" fill="#000000">80</text>
+<line x1="544.2555900934175" y1="266" x2="544.2555900934175" y2="270" stroke="#000000" stroke-width="1"/>
+<text x="544.2555900934175" y="280" font-family="Arial" font-size="10" font-weight="normal" text-anchor="middle" dy="0.34em" fill="#000000">100</text>
+<line x1="57" y1="42" x2="57" y2="266" stroke="#000000" stroke-width="1"/>
+<line x1="57" y1="266" x2="544.2555900934175" y2="266" stroke="#000000" stroke-width="1"/>
+<text x="300.62779504670874" y="298" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" dy="0.34em" fill="#000000">Inhibition (%)</text>
+<rect x="57" y="48.08" width="32.483706006227834" height="19.84" fill="#5B7314"/>
+<text x="48" y="58" font-family="Arial" font-size="10" font-weight="bold" text-anchor="end" dy="0.34em" fill="#000000">1</text>
+<line x1="83.79905745513794" y1="58" x2="95.16835455731773" y2="58" stroke="#000000" stroke-width="1"/>
+<line x1="83.79905745513794" y1="53" x2="83.79905745513794" y2="63" stroke="#000000" stroke-width="1"/>
+<line x1="95.16835455731773" y1="53" x2="95.16835455731773" y2="63" stroke="#000000" stroke-width="1"/>
+<rect x="100.16835455731773" y="52.5" width="17.18000030517578" height="11" fill="#ffffff"/>
+<text x="101.16835455731773" y="58" font-family="Arial" font-size="10.5" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">7%</text>
+<rect x="57" y="80.08" width="64.96741201245567" height="19.84" fill="#5B7314"/>
+<text x="48" y="90" font-family="Arial" font-size="10" font-weight="bold" text-anchor="end" dy="0.34em" fill="#000000">2</text>
+<line x1="116.28276346136578" y1="90" x2="127.65206056354556" y2="90" stroke="#000000" stroke-width="1"/>
+<line x1="116.28276346136578" y1="85" x2="116.28276346136578" y2="95" stroke="#000000" stroke-width="1"/>
+<line x1="127.65206056354556" y1="85" x2="127.65206056354556" y2="95" stroke="#000000" stroke-width="1"/>
+<rect x="132.65206056354555" y="84.5" width="23.020000457763672" height="11" fill="#ffffff"/>
+<text x="133.65206056354555" y="90" font-family="Arial" font-size="10.5" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">13%</text>
+<rect x="57" y="112.08" width="129.93482402491134" height="19.84" fill="#5B7314"/>
+<text x="48" y="122" font-family="Arial" font-size="10" font-weight="bold" text-anchor="end" dy="0.34em" fill="#000000">4</text>
+<line x1="181.25017547382143" y1="122" x2="192.61947257600121" y2="122" stroke="#000000" stroke-width="1"/>
+<line x1="181.25017547382143" y1="117" x2="181.25017547382143" y2="127" stroke="#000000" stroke-width="1"/>
+<line x1="192.61947257600121" y1="117" x2="192.61947257600121" y2="127" stroke="#000000" stroke-width="1"/>
+<rect x="197.61947257600121" y="116.5" width="23.020000457763672" height="11" fill="#ffffff"/>
+<text x="198.61947257600121" y="122" font-family="Arial" font-size="10.5" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">27%</text>
+<rect x="57" y="144.08" width="243.62779504670874" height="19.84" fill="#5B7314"/>
+<text x="48" y="154" font-family="Arial" font-size="10" font-weight="bold" text-anchor="end" dy="0.34em" fill="#000000">8</text>
+<line x1="294.94314649561886" y1="154" x2="306.3124435977986" y2="154" stroke="#000000" stroke-width="1"/>
+<line x1="294.94314649561886" y1="149" x2="294.94314649561886" y2="159" stroke="#000000" stroke-width="1"/>
+<line x1="306.3124435977986" y1="149" x2="306.3124435977986" y2="159" stroke="#000000" stroke-width="1"/>
+<rect x="311.3124435977986" y="148.5" width="23.020000457763672" height="11" fill="#ffffff"/>
+<text x="312.3124435977986" y="154" font-family="Arial" font-size="10.5" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">50%</text>
+<rect x="57" y="176.08" width="349.1998395669492" height="19.84" fill="#5B7314"/>
+<text x="48" y="186" font-family="Arial" font-size="10" font-weight="bold" text-anchor="end" dy="0.34em" fill="#000000">16</text>
+<line x1="400.51519101585933" y1="186" x2="411.8844881180391" y2="186" stroke="#000000" stroke-width="1"/>
+<line x1="400.51519101585933" y1="181" x2="400.51519101585933" y2="191" stroke="#000000" stroke-width="1"/>
+<line x1="411.8844881180391" y1="181" x2="411.8844881180391" y2="191" stroke="#000000" stroke-width="1"/>
+<rect x="416.8844881180391" y="180.5" width="23.020000457763672" height="11" fill="#ffffff"/>
+<text x="417.8844881180391" y="186" font-family="Arial" font-size="10.5" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">72%</text>
+<rect x="57" y="208.08" width="414.1672515794049" height="19.84" fill="#5B7314"/>
+<text x="48" y="218" font-family="Arial" font-size="10" font-weight="bold" text-anchor="end" dy="0.34em" fill="#000000">32</text>
+<line x1="465.48260302831494" y1="218" x2="476.85190013049476" y2="218" stroke="#000000" stroke-width="1"/>
+<line x1="465.48260302831494" y1="213" x2="465.48260302831494" y2="223" stroke="#000000" stroke-width="1"/>
+<line x1="476.85190013049476" y1="213" x2="476.85190013049476" y2="223" stroke="#000000" stroke-width="1"/>
+<rect x="481.85190013049476" y="212.5" width="23.020000457763672" height="11" fill="#ffffff"/>
+<text x="482.85190013049476" y="218" font-family="Arial" font-size="10.5" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">85%</text>
+<rect x="57" y="240.08" width="446.6509575856326" height="19.84" fill="#5B7314"/>
+<text x="48" y="250" font-family="Arial" font-size="10" font-weight="bold" text-anchor="end" dy="0.34em" fill="#000000">64</text>
+<line x1="497.96630903454275" y1="250" x2="509.3356061367225" y2="250" stroke="#000000" stroke-width="1"/>
+<line x1="497.96630903454275" y1="245" x2="497.96630903454275" y2="255" stroke="#000000" stroke-width="1"/>
+<line x1="509.3356061367225" y1="245" x2="509.3356061367225" y2="255" stroke="#000000" stroke-width="1"/>
+<rect x="514.3356061367225" y="244.5" width="23.020000457763672" height="11" fill="#ffffff"/>
+<text x="515.3356061367225" y="250" font-family="Arial" font-size="10.5" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">92%</text>
+<line x1="57" y1="42" x2="57" y2="266" stroke="#000000" stroke-width="1"/>
+<line x1="17" y1="309" x2="578.2755905511812" y2="309" stroke="#E0E7E9" stroke-width="1"/>
+<text x="17" y="322" font-family="Arial" font-size="9" font-weight="normal" text-anchor="start" dy="0.34em" fill="#48616B">Mean ± SD (n = 3). </text>
+</svg>

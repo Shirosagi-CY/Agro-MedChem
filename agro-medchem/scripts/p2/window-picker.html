@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MM/PBSA 时间窗选择</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#192f39;font:15px/1.65 Arial,'Microsoft YaHei',sans-serif}
+header{background:#133640;color:white;padding:24px 6%}main,header>div{max-width:1000px;margin:auto}main{padding:24px 14px}
+section{background:#fff;padding:20px 24px;border-radius:10px;margin-bottom:15px;border:1px solid #d8e1e4}
+h1,h2,p{margin:0}header small{color:#abdbce;letter-spacing:1px}h1{font-size:24px}h2{font-size:17px;margin-bottom:9px}
+p,small{color:#526975;font-size:14px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
+input,button{background:white;color:inherit;border:1px solid #b4c7cc;border-radius:6px;padding:8px 12px;font:inherit}
+button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#e6f5ef;border-color:#328977;color:#085844}
+#save{color:white;background:#0c6c5e;border:0}button:disabled{opacity:.45;cursor:default}
+input{width:98px;margin-left:6px}.track{background:#e3eaed;height:12px;border-radius:4px;overflow:hidden;margin:18px 0 3px}
+#selection{height:100%;background:#187868}.axis{display:flex;justify-content:space-between;font-size:12px;color:#50626a}
+#summary{font-size:18px;color:#0a675a;font-weight:bold}#warn{color:#99431a;font-weight:bold}
+table{border-collapse:collapse;min-width:640px;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 7px;border-bottom:1px solid #e0e9eb}
+th{color:#45606a;background:#f4f8f9;font-size:13px}td:first-child,th:first-child{text-align:left}
+code{background:#edf3f5;padding:5px 9px}#hint{margin-top:12px}
+</style></head><body>
+<header><div><small>3ABV　/　R-Pyd + S-Pyd</small><h1>MM/PBSA 与 MM/GBSA 时间窗选择</h1></div></header>
+<main>
+<section><h2>选择共同生产时间段</h2>
+<p>默认推荐末 10 ns，按生产时间预先确定，避免根据能量结果挑帧。R、S 及 PB、GB 共用同一时间窗。若轨迹在末段仍有明显变化，可比较相邻时间段。</p>
+<div class="row" id="presets">
+<button data-range="90,100">推荐 · 90–100 ns</button><button data-range="80,90">对照 · 80–90 ns</button>
+<button data-range="95,100">末 5 ns</button><button data-range="98,100">末 2 ns</button><button data-range="99,100">末 1 ns</button></div>
+<div class="row"><label>起点 (ns)<input id="lo" type="number" min="0" max="99" step=".1"></label>
+<label>终点 (ns)<input id="hi" type="number" min="1" max="100" step=".1"></label>
+<small>间隔 0.1 ns，左开右闭。最短 1 ns，供 10 帧试算。</small></div>
+<div class="track"><div id="selection"></div></div><div class="axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 ns</span></div>
+<div class="row"><div id="summary" aria-live="polite"></div></div><p id="bounds"></p><div id="warn" role="alert"></div></section>
+<section><h2>结构复核</h2><p>以下使用每 10 ps 一次的原轨迹数据。Δ 为后半段均值减去前半段均值，配体按口袋拟合。距离为配体与口袋重原子的最近距离。</p>
+<div style="overflow:auto;margin:14px 0"><table><thead><tr><th>体系</th><th>结构帧数</th><th>蛋白 ΔRMSD (Å)</th><th>配体 ΔRMSD (Å)</th><th>最大距离 (Å)</th><th>超过 8 Å 的帧</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>距离筛查仅提示需要复核的帧。未触发也不能证明收敛。较短时窗的均值和逐残基分解可能对取样区间更敏感。</p></section>
+<section><h2>保存所选时间窗</h2><div class="row"><button id="save">下载时间窗 JSON</button><button id="csv">下载选帧表 CSV</button><code id="cmd"></code></div>
+<p id="hint">把 JSON 交给技能，可按选定时间段提取旧结果或准备新的计算。此页面在本地运行，不会启动求解器。已有能量表覆盖 (20, 100] ns，超出部分需要另行准备生产坐标。</p></section>
+</main><script>
+const input=/*WINDOW_DATA*/;
+const $=id=>document.getElementById(id);
+let selection=null;
+function change(){
+ const lo=$('lo').valueAsNumber,hi=$('hi').valueAsNumber;
+ const valid=[lo,hi].every(t=>Number.isFinite(t)&&t>=0&&t<=100&&Number.isInteger(t*10))&&hi*10-lo*10>=10;
+ const a=Math.round(lo*1000),b=Math.round(hi*1000),count=(b-a)/100;
+ $('save').disabled=$('csv').disabled=!valid;
+ $('rows').replaceChildren();$('bounds').textContent='';$('warn').textContent='';$('cmd').textContent='';
+ $('selection').style.width=valid?(hi-lo)+'%':'0%';$('selection').style.marginLeft=valid?lo+'%':'0%';
+ document.querySelectorAll('[data-range]').forEach(el=>el.setAttribute('aria-pressed',valid&&el.dataset.range===lo+','+hi));
+ if(!valid){selection=null;$('summary').textContent='请在 0–100 ns 内按 0.1 ns 选择至少 1 ns 的时间段。';return;}
+ selection={...input.selected,start_excluded_ps:a,end_ps:b,frames:count};
+ $('summary').textContent='('+lo+', '+hi+'] ns　共 '+((b-a)/1000)+' ns　每个体系 '+count+' 帧';
+ $('bounds').textContent='每 100 ps 一帧，第一帧 '+((a+100)/1000)+' ns，末帧 '+hi+' ns。原轨迹行号 '+(a/10+11)+' 至 '+(b/10+1)+'，步长 10。';
+ $('cmd').textContent='--window-ns '+lo+' '+hi;
+ let far=false;
+ for(const [name,data] of Object.entries(input.data)){
+  const rows=data.values.slice(a/10+1,b/10+1),m=rows.length/2;
+  const difference=k=>rows.reduce((s,r,i)=>s+(i<m?-r[k]:r[k]),0)/m;
+  const distance=rows.map(r=>r[2]),n=distance.filter(d=>d>8).length;
+  if(n)far=true;
+  const tr=document.createElement('tr');
+  for(const v of [name,rows.length,difference(0).toFixed(3),difference(1).toFixed(3),Math.max(...distance).toFixed(3),n]){
+   const td=document.createElement('td');td.textContent=v;tr.append(td);
+  }
+  $('rows').append(tr);
+ }
+ $('warn').textContent=(far?'含口袋距离超过 8 Å 的结构，请先复核。':'')+(lo<20?'已超出历史能量表范围，无法直接从该表截取。':'');
+}
+function setWindow(lo,hi){$('lo').value=lo;$('hi').value=hi;change()}
+document.querySelectorAll('[data-range]').forEach(el=>el.onclick=()=>setWindow(...el.dataset.range.split(',')));
+$('lo').oninput=$('hi').oninput=change;
+function download(content,type,ext){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));
+ a.download='window-'+selection.start_excluded_ps/1000+'-'+selection.end_ps/1000+'ns.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+}
+$('save').onclick=()=>download(JSON.stringify(selection,null,2),'application/json','json');
+$('csv').onclick=()=>{
+ const lines=['sample,relative_ps,production_row_1based,R_pocket_A,S_pocket_A'];
+ for(let t=selection.start_excluded_ps+100;t<=selection.end_ps;t+=100)
+ lines.push([lines.length,t,t/10+1,...Object.values(input.data).map(d=>d.values[t/10][2])].join(','));
+ download('\uFEFF'+lines.join('\r\n'),'text/csv','csv');
+};
+setWindow(input.selected.start_excluded_ps/1000,input.selected.end_ps/1000);
+</script></body></html>

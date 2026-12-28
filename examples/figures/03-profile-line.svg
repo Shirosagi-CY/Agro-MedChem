@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="115.71111mm" viewBox="0 0 595.2755905511812 328" font-family="Arial" stroke-width="1">
+<rect x="0" y="0" width="595.2755905511812" height="328" fill="#ffffff"/>
+<text x="31" y="19" font-family="Arial" font-size="15" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">Growth inhibition (%) (simulated)</text>
+<line x1="238.68279535188452" y1="43" x2="254.68279535188452" y2="43" stroke="#454B87" stroke-width="1"/>
+<circle cx="246.68279535188452" cy="43" r="3.2" fill="#454B87" stroke="white" stroke-width="1"/>
+<text x="258.6827953518845" y="43" font-family="Arial" font-size="10" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">2a</text>
+<line x1="280.8027952374436" y1="43" x2="296.8027952374436" y2="43" stroke="#B33422" stroke-width="1"/>
+<circle cx="288.8027952374436" cy="43" r="3.2" fill="#B33422" stroke="white" stroke-width="1"/>
+<text x="300.8027952374436" y="43" font-family="Arial" font-size="10" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">2b</text>
+<line x1="323.47279531373755" y1="43" x2="339.47279531373755" y2="43" stroke="#5B7314" stroke-width="1"/>
+<circle cx="331.47279531373755" cy="43" r="3.2" fill="#5B7314" stroke="white" stroke-width="1"/>
+<text x="343.47279531373755" y="43" font-family="Arial" font-size="10" font-weight="bold" text-anchor="start" dy="0.34em" fill="#000000">2c</text>
+<line x1="51" y1="291" x2="55" y2="291" stroke="#000000" stroke-width="1"/>
+<text x="47" y="291" font-family="Arial" font-size="9.5" font-weight="normal" text-anchor="end" dy="0.34em" fill="#000000">0</text>
+<line x1="51" y1="246.6" x2="55" y2="246.6" stroke="#000000" stroke-width="1"/>
+<text x="47" y="246.6" font-family="Arial" font-size="9.5" font-weight="normal" text-anchor="end" dy="0.34em" fill="#000000">20</text>
+<line x1="51" y1="202.2" x2="55" y2="202.2" stroke="#000000" stroke-width="1"/>
+<text x="47" y="202.2" font-family="Arial" font-size="9.5" font-weight="normal" text-anchor="end" dy="0.34em" fill="#000000">40</text>
+<line x1="51" y1="157.8" x2="55" y2="157.8" stroke="#000000" stroke-width="1"/>
+<text x="47" y="157.8" font-family="Arial" font-size="9.5" font-weight="normal" text-anchor="end" dy="0.34em" fill="#000000">60</text>
+<line x1="51" y1="113.39999999999998" x2="55" y2="113.39999999999998" stroke="#000000" stroke-width="1"/>
+<text x="47" y="113.39999999999998" font-family="Arial" font-size="9.5" font-weight="normal" text-anchor="end" dy="0.34em" fill="#000000">80</text>
+<line x1="51" y1="69" x2="55" y2="69" stroke="#000000" stroke-width="1"/>
+<text x="47" y="69" font-family="Arial" font-size="9.5" font-weight="normal" text-anchor="end" dy="0.34em" fill="#000000">100</text>
+<line x1="53" y1="268.8" x2="55" y2="268.8" stroke="#000000" stroke-width="1"/>
+<line x1="53" y1="224.39999999999998" x2="55" y2="224.39999999999998" stroke="#000000" stroke-width="1"/>
+<line x1="53" y1="180" x2="55" y2="180" stroke="#000000" stroke-width="1"/>
+<line x1="53" y1="135.6" x2="55" y2="135.6" stroke="#000000" stroke-width="1"/>
+<line x1="53" y1="91.19999999999999" x2="55" y2="91.19999999999999" stroke="#000000" stroke-width="1"/>
+<line x1="55" y1="69" x2="55" y2="291" stroke="#000000" stroke-width="1"/>
+<line x1="55" y1="291" x2="572.2755905511812" y2="291" stroke="#000000" stroke-width="1"/>
+<text x="15" y="180" font-family="Arial" font-size="11" font-weight="bold" text-anchor="middle" dy="0.34em" fill="#000000" transform="rotate(-90 15 180)">Inhibition (%)</text>
+<line x1="106.72755905511812" y1="291" x2="106.72755905511812" y2="295" stroke="#000000" stroke-width="1"/>
+<text x="106.72755905511812" y="306" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="10" font-weight="normal" text-anchor="middle" dy="0.34em" fill="#000000">B.c</text>
+<line x1="210.18267716535433" y1="291" x2="210.18267716535433" y2="295" stroke="#000000" stroke-width="1"/>
+<text x="210.18267716535433" y="306" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="10" font-weight="normal" text-anchor="middle" dy="0.34em" fill="#000000">A.b</text>
+<line x1="313.6377952755906" y1="291" x2="313.6377952755906" y2="295" stroke="#000000" stroke-width="1"/>
+<text x="313.6377952755906" y="306" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="10" font-weight="normal" text-anchor="middle" dy="0.34em" fill="#000000">I.p</text>
+<line x1="417.0929133858268" y1="291" x2="417.0929133858268" y2="295" stroke="#000000" stroke-width="1"/>
+<text x="417.0929133858268" y="306" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="10" font-weight="normal" text-anchor="middle" dy="0.34em" fill="#000000">D.l</text>
+<line x1="520.548031496063" y1="291" x2="520.548031496063" y2="295" stroke="#000000" stroke-width="1"/>
+<text x="520.548031496063" y="306" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="10" font-weight="normal" text-anchor="middle" dy="0.34em" fill="#000000">E.f</text>
+<polyline points="106.7276,97.86 210.1827,131.16 313.6378,177.78 417.0929,93.42 520.548,142.26" fill="none" fill-opacity="0.075" stroke="#454B87" stroke-width="1" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="106.72755905511812" cy="97.86000000000001" r="3.4" fill="#454B87" stroke="white" stroke-width="1"/>
+<circle cx="210.18267716535433" cy="131.16" r="3.4" fill="#454B87" stroke="white" stroke-width="1"/>
+<circle cx="313.6377952755906" cy="177.78" r="3.4" fill="#454B87" stroke="white" stroke-width="1"/>
+<circle cx="417.0929133858268" cy="93.41999999999999" r="3.4" fill="#454B87" stroke="white" stroke-width="1"/>
+<circle cx="520.548031496063" cy="142.26" r="3.4" fill="#454B87" stroke="white" stroke-width="1"/>
+<polyline points="106.7276,153.36 210.1827,88.98 313.6378,126.72 417.0929,168.9 520.548,111.18" fill="none" fill-opacity="0.075" stroke="#B33422" stroke-width="1" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="106.72755905511812" cy="153.36" r="3.4" fill="#B33422" stroke="white" stroke-width="1"/>
+<circle cx="210.18267716535433" cy="88.97999999999999" r="3.4" fill="#B33422" stroke="white" stroke-width="1"/>
+<circle cx="313.6377952755906" cy="126.72" r="3.4" fill="#B33422" stroke="white" stroke-width="1"/>
+<circle cx="417.0929133858268" cy="168.89999999999998" r="3.4" fill="#B33422" stroke="white" stroke-width="1"/>
+<circle cx="520.548031496063" cy="111.17999999999998" r="3.4" fill="#B33422" stroke="white" stroke-width="1"/>
+<polyline points="106.7276,184.44 210.1827,166.68 313.6378,95.64 417.0929,120.06 520.548,182.22" fill="none" fill-opacity="0.075" stroke="#5B7314" stroke-width="1" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="106.72755905511812" cy="184.44" r="3.4" fill="#5B7314" stroke="white" stroke-width="1"/>
+<circle cx="210.18267716535433" cy="166.68" r="3.4" fill="#5B7314" stroke="white" stroke-width="1"/>
+<circle cx="313.6377952755906" cy="95.63999999999999" r="3.4" fill="#5B7314" stroke="white" stroke-width="1"/>
+<circle cx="417.0929133858268" cy="120.06" r="3.4" fill="#5B7314" stroke="white" stroke-width="1"/>
+<circle cx="520.548031496063" cy="182.22" r="3.4" fill="#5B7314" stroke="white" stroke-width="1"/>
+</svg>

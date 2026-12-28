@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>结构登记与讨论选项</title><style>/*STYLE*/
+input:not([type=checkbox]),select,textarea{border:1px solid #becfd0;border-radius:6px;padding:9px;font:inherit;background:#fff;max-width:100%;min-width:84px;color:#153843}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#106c66}
+textarea{display:block;width:100%;resize:vertical;margin:10px 0;font:14px/1.5 Consolas,monospace}
+select{margin:5px auto}td{padding:7px 5px}td:nth-child(3) input{font:14px/1.7 Consolas,monospace;width:100%;min-width:245px}td:nth-child(3){width:42%}
+.options{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:8px 0 16px}label{display:block}
+summary{cursor:pointer;padding:10px 0;font-weight:bold;color:#0b6661}#msg{margin-left:8px}button{cursor:pointer;font-size:15px}button.light{margin-top:10px}kbd{color:#12645c}
+</style><main>
+<header><div><small>STRUCTURES　 /　SAR</small><h1>结构登记与讨论选项</h1></div><a href="index.html">返回本版报告</a></header>
+<section>
+<h2>编号与 SMILES</h2>
+<p>原编号跟随实验记录。改名只填新编号。若是同一样品的结构勘误，请勾选该行的确认框，旧结构的计算数据会隔离。新样品请另起一行。</p>
+<details><summary>批量粘贴编号和 SMILES</summary>
+<p>每行一个样品，两列用空格或制表符隔开。相同编号更新草稿，不会自动确认结构勘误。</p>
+<textarea id="paste" rows="4" placeholder="A1   c1ccccc1&#10;A2   Cc1ccccc1"></textarea>
+<button id="apply" class="light">填入下表</button></details>
+<div class="scroll"><table><thead><tr><th>原编号</th><th>新编号</th><th>异构 SMILES</th><th>与谁比较</th><th>取代基备注</th><th>确认勘误</th></tr></thead><tbody id="body"></tbody></table></div>
+<button class="light" id="add">＋ 新增样品</button></section>
+<section><h2>讨论选项</h2>
+<div class="options"><label>构效讨论　<select id="level">
+<option value="off">不查看</option><option value="simple">简单 · 取代基和构型</option><option value="medium">中等 · 加 RDKit</option><option value="deep">深入 · 加 xTB</option></select></label>
+<label>先导编号　<input id="lead" size="10" placeholder="可留空"></label>
+<label><input id="explain" type="checkbox"> 解释 DFT、对接与动力学结果</label></div>
+<p>“与谁比较”优先于先导编号。两项都未填时，最多 25 个已登记结构会逐对比较。深入层需要在本地运行 xTB。此页面只保存选择，不执行计算。</p>
+<button id="save">下载登记与选择 JSON</button><span id="msg" role="status"></span>
+<p>将下载的文件交给 Skill，并保留本目录。新版本会重新核对 SMILES、绘制结构和生成讨论。当前页面不会改写上一版数据。</p>
+</section></main><script>
+const state=/*OPTIONS*/;
+const $=id=>document.getElementById(id),fields=['compound','label','smiles','reference','note','confirm'];
+function row(data={}){
+ const tr=$('body').insertRow();tr.dataset.key=data.key||'';
+ for(let k of fields){
+  const item=document.createElement('input');item.type=k=='confirm'?'checkbox':'text';item.size=k=='note'?15:9;
+  item.setAttribute('aria-label',k);item.autocomplete='off';item.spellcheck=false;
+  if(k!='confirm')item.value=data[k]||'';item.readOnly=k=='compound'&&!!data.key;
+  tr.insertCell().appendChild(item)
+ }
+ if(!data.key){const btn=document.createElement('button');btn.textContent='移除';btn.className='link';btn.onclick=()=>tr.remove();tr.cells[5].appendChild(btn)}
+ return tr
+}
+const read=()=>[...$('body').rows].map(tr=>{let x={key:tr.dataset.key};fields.forEach((k,i)=>{const v=tr.cells[i].firstChild;x[k]=k=='confirm'?v.checked:v.value.trim()});return x}).filter(d=>d.key||fields.slice(0,-1).some(k=>d[k]));
+for(let x of state.entries)row(x);
+if(!state.entries.length)row();
+$('level').value=state.mode;$('explain').checked=state.explain;
+$('lead').value=state.entries.find(x=>x.key==state.lead)?.compound||'';
+$('add').onclick=()=>row().cells[0].firstChild.focus();
+$('apply').onclick=()=>{
+ const rows=$('paste').value.trim().split(/\r?\n/).map(x=>x.trim().split(/\s+/));
+ if(rows.some(x=>x.length!=2)||new Set(rows.map(x=>x[0])).size!=rows.length){$('msg').textContent='请检查两列格式和重复编号';alert('每行填一个不同的编号和一条 SMILES');return}
+ for(let [id,s] of rows){let tr=[...$('body').rows].find(t=>t.cells[0].firstChild.value.trim()==id||t.cells[1].firstChild.value.trim()==id);
+ if(!tr)row({compound:id,smiles:s});else{tr.cells[2].firstChild.value=s;tr.cells[5].firstChild.checked=false}}
+ $('paste').value='';$('msg').textContent='已填入 '+rows.length+' 条。请核对后下载。'
+};
+$('save').onclick=()=>{
+ const entries=read(),lead=$('lead').value.trim(),used=new Map();
+ if(!entries.length||entries.some(x=>!x.compound))return $('msg').textContent='请填写原编号';
+ for(let e of entries)for(let k of [e.compound,e.label,e.key&&state.entries.find(v=>v.key===e.key)?.label].filter(Boolean)){
+ if(used.has(k)&&used.get(k)!==e)return $('msg').textContent='编号重复 '+k;used.set(k,e)}
+ if(lead&&!used.has(lead))return $('msg').textContent='先导编号不存在';
+ for(let e of entries)if(e.reference&&(!used.has(e.reference)||used.get(e.reference)===e))return $('msg').textContent='请检查 '+e.compound+' 的对照编号';
+ const result={...state,entries,lead:lead?(used.get(lead).key||used.get(lead).compound):'',mode:$('level').value,explain:$('explain').checked};
+ const obj=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=obj;a.download='sar-selection.json';a.click();setTimeout(()=>URL.revokeObjectURL(obj),20000);
+ $('msg').textContent='已导出 '+entries.length+' 条，请交给 Skill 继续。'
+};
+</script></html>

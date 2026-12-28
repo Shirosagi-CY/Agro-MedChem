@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>抑制率、EC50 与计算结果绘图</title>
+<style>
+:root{font:14px Arial,"Microsoft YaHei",sans-serif;color:#192f39;background:#f1f4f5;--main:#096957;--line:#d8e1e4;--sub:#546b74}
+*{box-sizing:border-box}body,p,h1,h2{margin:0}body{min-width:340px}
+button,select,input{font:inherit;color:inherit;border:1px solid #cbd8dc;background:#fff;border-radius:6px;padding:8px 11px;max-width:100%}
+button,select,input[type=checkbox],label{cursor:pointer}
+input[type=checkbox]{accent-color:var(--main);width:16px;height:16px;margin:0 7px 0 0;vertical-align:-3px}
+button:hover:enabled{border-color:var(--main);color:var(--main);background:#edf7f4}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #14947e}
+header{background:#133640;color:white;padding:18px 3vw;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:21px;letter-spacing:.5px}header small{color:#b1d6d3;font-size:12px;display:block;margin-bottom:5px;letter-spacing:1.2px}
+header .actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header button,header select{font-weight:bold;background:#234851;border:1px solid #72959b;color:white}
+header select option{background:white;color:#18313b}#png{background:#c7efe3;color:#104539;border-color:#c7efe3}
+main{max-width:1660px;padding:22px 3vw 30px;margin:auto;display:grid;grid-template-columns:minmax(285px,326px) minmax(0,1fr);gap:22px;align-items:start}
+section,aside{background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 3px #20465805}aside{padding:17px;display:grid;gap:14px}
+aside select,aside input[type=text]{display:block;width:100%;min-width:0}
+h2,.tag{font-weight:700;font-size:14px}.tag{display:block;margin-bottom:7px}
+.sub,small{font-size:12px;line-height:1.65;color:var(--sub)}.line,.tools,.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.line{flex-wrap:wrap}.controls{display:flex;gap:7px}.controls button{flex:1}.controls button[aria-pressed=true]{background:#e6f5ef;color:var(--main);font-weight:bold;border-color:#61a593}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}#chooser{border-top:1px solid var(--line);padding-top:14px}
+#count{color:var(--main);font-weight:bold}.tools{justify-content:flex-start;gap:5px;margin:9px 0 5px}
+.tools button{padding:4px 9px;font-size:12px}.tools small{margin-left:auto}
+#items{max-height:365px;overflow:auto}#items label{min-height:35px;display:grid;grid-template-columns:25px 1fr 100px;align-items:center;gap:3px;border-top:1px solid #eef2f3;font-size:13px}
+#items label span{overflow-wrap:anywhere}#items input[type=text]{font-size:13px;padding:4px 8px;background:#f7fafb;border-color:transparent}
+.top{padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}.top h2{font-size:16px}
+#figure{padding:10px;min-height:250px;display:flex;align-items:center;justify-content:center}
+#figure svg{width:100%;height:auto;display:block}#figure .empty{color:#7f4826;padding:24px;line-height:2}
+#hint{padding:12px 18px;background:#f2f9f7;color:#28574c;border-radius:0 0 10px 10px;font-size:13px;line-height:1.7;white-space:pre-line}
+#hint.warn{background:#fff4df;color:#884318}#evidence{margin-top:18px;overflow:hidden}#detail{overflow:auto;max-height:350px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 15px;border-bottom:1px solid #edf2f4;font-size:13px}th{background:#f8fafb;color:#485f6a;position:sticky;top:0;z-index:1}
+th:first-child,td:first-child{text-align:left}td:last-child{color:#135d55}tr.omit td{color:#87969c;background:#f7f9fa}
+#source{overflow-wrap:anywhere}#error{font-size:13px;color:#a84116}#error:empty{display:none}
+[hidden]{display:none!important}#foot{margin:14px auto 0;max-width:100%;overflow-wrap:anywhere}
+#testSettings{display:grid;gap:12px}.smallbtn{font-size:12px;padding:5px 10px}
+@media(max-width:920px){main{grid-template-columns:1fr;padding:12px;gap:12px}aside{grid-template-columns:1fr 1fr;align-items:start}#chooser,#testSettings{grid-column:1 / -1}#items{max-height:146px}h1{font-size:18px}}
+@media(max-width:540px){aside{grid-template-columns:1fr}#figure{padding:0;overflow:auto;justify-content:flex-start}#figure svg{min-width:540px}.actions{font-size:12px}header{padding:13px}}
+#fungi{max-height:253px;overflow-y:auto;margin-top:6px}
+#fungi label{display:grid;grid-template-columns:25px 1fr 98px;gap:3px;align-items:center;min-height:31px;border-top:1px solid #eef2f3;font-size:13px}
+#fungi label span{overflow-wrap:anywhere}
+#fungi input[type=text]{padding:3px 6px;background:#f7fafb;border-color:transparent}
+#fungusBox,details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:bold;color:#194c52}
+#targetColor{margin-top:8px}
+#swatches{display:grid;grid-template-columns:repeat(8,1fr);margin:9px 0;gap:5px}
+#swatches button{height:24px;border:1px solid #0001;padding:0;border-radius:4px}
+#swatches button:hover{outline:2px solid #1f5355;outline-offset:1px}
+#chooseColor{display:grid;grid-template-columns:32px 1fr 58px;gap:5px}
+#chooseColor button{padding:3px 6px}
+input[type=color]{padding:1px;height:33px;width:100%;cursor:pointer}
+#colorHint{color:#a84116;font-size:12px;line-height:1.6}
+#areaCount{color:var(--main);font-weight:bold}
+#items span{border-left:4px solid transparent;padding-left:6px}
+#resetColors{float:right}
+#items label{grid-template-columns:23px 1fr minmax(76px,38%)}
+#fitBox{background:#eff8f5;padding:12px;border-radius:8px;color:var(--main)}
+#fitBox select{color:#193e41}
+#currentCompound{border:1px solid #b9d8cf;border-radius:5px;padding:4px 9px;background:#eff9f6;color:#0d6257;font-size:13px;display:inline-block}
+.molecule{cursor:pointer}
+.molecule:not(rect,button){text-decoration:underline dotted #1b8b77;text-underline-offset:4px}
+.molecule:focus-visible{outline:2px solid #137a68;outline-offset:3px}
+.molecule:hover{color:var(--main);text-decoration-style:solid}
+#figure svg text.molecule:first-of-type{text-decoration:none}
+#structureCard{position:fixed;z-index:50;width:min(310px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;background:white;
+  border:1px solid #aacac2;border-radius:10px;box-shadow:0 9px 30px #14393434;padding:13px 15px;color:#17363c}
+#structureCard strong{font-size:17px;overflow-wrap:anywhere;color:var(--main)}
+#cardClose{padding:1px 7px;font-size:19px;border-color:transparent}
+#structureCard img{width:100%;height:185px;object-fit:contain;display:block}
+#structureCard .properties{border-top:1px solid var(--line);padding:9px 0 4px;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between}
+#formula{overflow-wrap:anywhere}
+#equation{padding:10px 15px;font-size:13px;color:#204753;background:#f4f9f8;line-height:1.7}
+#structureHelp{display:block;color:var(--main)}
+main>div{min-width:0}
+@media print{#structureCard{display:none!important}}
+@media(max-width:920px){#fungusBox,details{grid-column:1 / -1}}
+</style></head>
+<body>
+<header><div><small>AGRO-MEDCHEM</small><h1>实验与计算结果绘图</h1></div>
+<div class="actions"><select id="dpi" aria-label="PNG 分辨率"><option value="600">600 dpi</option><option value="300">300 dpi</option></select>
+<button type="button" id="svg">导出 SVG</button><button type="button" id="png">导出 PNG</button></div></header>
+<main><aside>
+<div><label class="tag" for="group">选择图表</label><select id="group"></select></div>
+<div id="fitBox" hidden><label class="tag" for="fitSelect">单化合物拟合</label><select id="fitSelect"></select></div>
+<small id="structureHelp" hidden>悬停带点线的编号可查看结构和分子量。点击可固定，按 Esc 关闭。</small>
+<div id="profileType"><label class="tag" for="view">图形</label><select id="view"><option value="radar">雷达图</option><option value="line">折线图</option></select></div>
+<div id="windowBox"><label class="tag" for="windowSize">时间曲线</label><select id="windowSize"><option value="0">原始序列</option><option value="0.1">0.1 ns 分段均值</option><option value="0.5">0.5 ns 分段均值</option><option value="1">1 ns 分段均值</option><option value="2">2 ns 分段均值</option></select></div>
+<div id="binBox"><label class="tag" for="bin">ESP 区间宽度</label><select id="bin"></select></div>
+<div id="dir"><div class="tag">柱状图方向</div><div class="controls">
+<button id="vertical">纵向</button><button id="horizontal">横向</button></div></div>
+<div><label for="title" class="tag">图题</label><input type="text" id="title" placeholder="留空隐藏图题"></div>
+<div id="fungusModeBox" hidden><label class="tag" for="fungusMode">真菌名称</label>
+<select id="fungusMode"><option value="abbr">缩写</option><option value="latin">拉丁全名</option><option value="zh">中文</option></select>
+<small>切换时更新已登记真菌的图签，缺失项沿用原图签。手动改写图题时保留开头的真菌名，可继续切换。</small></div>
+<div id="testSettings">
+<div class="opts"><label>误差棒<select id="uncert"><option value="sd">样本 SD</option><option value="sem">均值 SEM</option></select></label>
+<label>多重比较<select id="adjust"><option value="none">未校正</option><option value="holm">Holm 校正</option></select></label></div>
+<label>比较基准<select id="ref"></select></label>
+</div>
+<div class="opts"><label id="valBox"><input type="checkbox" id="values">数值</label><label><input type="checkbox" id="legend"><span id="legendName">图注</span></label>
+<label id="sigBox"><input type="checkbox" id="sign">显著性标记</label><label id="nsBox"><input type="checkbox" id="ns">显示 ns</label></div>
+<details id="colorPanel" open><summary>配色与填充</summary>
+<select id="targetColor" aria-label="设置颜色的对象"></select><div id="swatches"></div>
+<div id="chooseColor"><input type="color" id="picker" aria-label="颜色选择器"><input type="text" id="hex" aria-label="HEX 或 RGB" placeholder="#B33422 或 179,52,34"><button id="applyColor">应用</button></div>
+<span id="colorHint" role="alert"></span><div class="line" style="margin-top:6px"><small>支持 HEX 和 RGB</small><button id="resetColors" class="smallbtn">恢复默认配色</button></div>
+</details>
+<div id="chooser"><div class="line"><h2 id="itemName">展示项目</h2><span id="count"></span></div>
+<div class="tools"><button id="all">全选</button><button id="none">清空</button><button id="invert">反选</button><small>右侧可改图签</small></div><div id="items"></div>
+</div>
+<div id="fungusBox"><div class="line"><h2>真菌（选 3–8 种）</h2><span id="areaCount"></span></div><div id="fungi"></div></div>
+<small>支持中文、拉丁字母、数字和常用符号。原名保留在明细中。</small>
+</aside>
+<div><section><div class="top"><div class="line"><h2 id="subject"></h2><button id="currentCompound" hidden></button></div><small id="styleInfo">210 mm　 Arial　 1 pt</small></div>
+<div id="figure" aria-live="polite"></div><p id="error" role="alert"></p><div id="hint"></div></section>
+<section id="evidence"><div class="top"><h2 id="statsTitle">数据与检验</h2><button id="tsv" class="smallbtn">导出统计明细</button></div>
+<div id="detail"></div><div id="equation" hidden></div></section><div id="foot" class="sub"><span id="source"></span><br>所有绘图均在本地完成。导出图片仅显示所选项目，预览文件和统计明细保留全部数据。<span id="embedded" hidden>本页含已匹配的结构图，请仅在授权范围内分享。</span></div></div>
+</main>
+<div id="structureCard" role="dialog" aria-labelledby="cardCode" hidden>
+<div class="line"><strong id="cardCode"></strong><button type="button" id="cardClose" aria-label="关闭结构卡">×</button></div>
+<img id="structure" alt="">
+<div class="properties"><span id="formula"></span><b id="weight"></b></div>
+<small id="revision"></small>
+</div>
+<script>
+'use strict';
+/*ENGINE*/
+const DATA=/*INPUT*/;
+const $=id=>document.getElementById(id);
+const types={inhibition:'抑制率',ec50:'EC50',dose:'浓度与抑制率',fit:'回归拟合',profile:'雷达图与折线图',esp:'ESP',rmsf:'RMSF',rmsd:'RMSD',trend:'折线图'};
+const putText=(el,s)=>{el.textContent=s;return el};
+const make=(tag,text)=>putText(document.createElement(tag),text);
+const measure=measurer(document.createElement('canvas').getContext('2d'));
+let state,chart,last,active,xml;
+function optionAt(select,text,value){$(select).add(new Option(text,value))}
+DATA.groups.forEach((v,i)=>optionAt('group',(i+1)+'　'+types[v.kind]+' / '+v.name,i));
+const hasFits=DATA.groups.some(g=>g.kind==='fit');
+if(hasFits){
+  $('fitBox').hidden=false;
+  optionAt('fitSelect','选择编号、真菌与拟合方法','');
+  $('fitSelect').options[0].disabled=true;
+  DATA.groups.forEach((g,i)=>{
+    if(g.kind==='fit')optionAt('fitSelect',g.compound+'   /   '+g.fungus+'   /   '+(g.fit.method==='sigmoid'?'4PL':'直线')+'   ·   #'+(i+1),i);
+  });
+  $('fitSelect').onchange=()=>{$('group').value=$('fitSelect').value;setup()};
+}
+const structureMap=new Map(DATA.cards||[]),floating=$('structureCard');
+$('embedded').hidden=!structureMap.size;
+let pinned=null,anchor=null,hideTimer;
+function hideCard(){
+  clearTimeout(hideTimer);floating.hidden=true;anchor=pinned=null;
+}
+function delayHide(){
+  clearTimeout(hideTimer);
+  if(!pinned)hideTimer=setTimeout(hideCard,160);
+}
+function positionCard(){
+  if(!anchor||floating.hidden)return;
+  const a=anchor.getBoundingClientRect(),w=floating.offsetWidth,h=floating.offsetHeight;
+  const margin=$('figure').getBoundingClientRect().left;
+  // On wide displays, keep the entire plot visible while inspecting a structure.
+  let x=(anchor.closest('#figure')||anchor===$('currentCompound'))&&margin>w+20?margin-w-12:a.right+10;
+  if(x+w>innerWidth-10)x=a.left-w-10;
+  floating.style.left=Math.max(10,Math.min(innerWidth-w-10,x))+'px';
+  floating.style.top=Math.max(10,Math.min(innerHeight-h-10,(a.top+a.bottom-h)/2))+'px';
+}
+function showCard(el,fix=false){
+  if(pinned&&!fix)return;
+  const code=el.dataset.compound,record=structureMap.get(code);
+  if(!record)return;
+  clearTimeout(hideTimer);
+  if(fix&&pinned===el){hideCard();return;}
+  pinned=fix?el:null;anchor=el;
+  putText($('cardCode'),code);
+  $('structure').alt=code+' 的二维结构';$('structure').src=record.png;
+  putText($('formula'),record.formula);
+  putText($('weight'),'分子量 '+record.mw.toFixed(3));
+  putText($('revision'),(record.revision?'结构版本 '+record.revision+'　':'')+(fix?'已固定 · 按 Esc 关闭':'点击编号固定此卡片'));
+  floating.hidden=false;positionCard();
+}
+function linkCard(el,key){
+  if(!structureMap.has(key))return;
+  el.dataset.compound=key;el.classList.add('molecule');el.setAttribute('tabindex','0');
+  el.setAttribute('role','button');el.setAttribute('aria-label',key+' 的结构和分子量');
+  el.onmouseenter=el.onfocus=()=>showCard(el);
+  el.onmouseleave=el.onblur=delayHide;
+  el.onclick=ev=>{ev.preventDefault();ev.stopPropagation();showCard(el,true)};
+  el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();showCard(el,true)}};
+}
+function identity(row){
+  if(['fit','dose'].includes(chart.kind))return chart.compound;
+  if(row&&['ec50','inhibition','profile','esp'].includes(chart.kind))return row.compound??row.name;
+  return null;
+}
+floating.onmouseenter=()=>clearTimeout(hideTimer);floating.onmouseleave=delayHide;
+$('cardClose').onclick=hideCard;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCard()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.molecule,#structureCard'))hideCard()});
+addEventListener('resize',positionCard);
+addEventListener('scroll',positionCard,true);
+$('dpi').value=String(DATA.dpi);
+function readColor(){
+  const idx=$('targetColor').value;
+  const c=state.colors[idx==='all'?0:Number(idx)];
+  $('hex').value=c;$('picker').value=c;putText($('colorHint'),'');
+}
+function changeColor(input){
+  try{
+    const c=asColor(input),idx=$('targetColor').value;
+    if(idx==='all')state.colors.fill(c);else state.colors[+idx]=c;
+    readColor();redraw();
+  }catch(e){putText($('colorHint'),e.message)}
+}
+for(const c of palette){
+  const b=make('button','');b.style.backgroundColor=c;b.title=c;b.setAttribute('aria-label',c);
+  b.onclick=()=>changeColor(c);$('swatches').append(b);
+}
+$('picker').oninput=()=>changeColor($('picker').value);
+$('applyColor').onclick=()=>changeColor($('hex').value);
+$('hex').onkeydown=e=>{if(e.key==='Enter')changeColor($('hex').value)};
+$('targetColor').onchange=readColor;
+$('resetColors').onclick=()=>{state.colors=configure(chart).colors;readColor();redraw()};
+$('windowSize').onchange=()=>{state.window=Number($('windowSize').value);redraw()};
+$('view').onchange=()=>{state.view=$('view').value;redraw()};
+$('fungusMode').onchange=()=>{
+  switchFungusMode(chart,state,$('fungusMode').value);
+  $('title').value=state.title;
+  document.querySelectorAll('#fungi input[type=text]').forEach((el,i)=>el.value=state.flabels[i]);
+  redraw();
+};
+$('bin').onchange=()=>{state.bin=$('bin').value;redraw()};
+function setup(){
+  hideCard();
+  active=+$('group').value;chart=DATA.groups[active];state=DATA.options[active];
+  $('fungusModeBox').hidden=!chart.naming;
+  $('fungusMode').value=state.fungusMode||'abbr';
+  const fit=chart.kind==='fit',tests=chart.kind==='inhibition'||chart.kind==='dose';
+  if(hasFits)$('fitSelect').value=fit?String(active):'';
+  const current=identity(null);
+  $('currentCompound').hidden=!structureMap.has(current);
+  if(structureMap.has(current)){
+    putText($('currentCompound'),current+' · 结构');linkCard($('currentCompound'),current);
+  }
+  $('structureHelp').hidden=!chart.rows.some(r=>structureMap.has(identity(r)));
+  $('testSettings').hidden=$('sigBox').hidden=$('nsBox').hidden=!tests;
+  const profile=chart.kind==='profile',multi=isMulti(chart);
+  $('dir').hidden=fit||multi;$('chooser').hidden=$('tsv').hidden=fit;$('valBox').hidden=fit||multi&&!profile;
+  putText($('legendName'),multi?'图例':'图注');
+  putText($('itemName'),profile?'化合物（选 2–3 种）':multi?'展示系列':'展示项目');
+  $('windowBox').hidden=state.window==null;
+  $('windowSize').value=String(state.window||0);
+  $('profileType').hidden=$('fungusBox').hidden=!profile;$('binBox').hidden=chart.kind!=='esp';
+  $('targetColor').replaceChildren();
+  optionAt('targetColor','统一设置全部颜色','all');
+  const colorNames=fit?['回归线','观测点']:chart.rows.map(r=>r.name);
+  colorNames.forEach((n,i)=>optionAt('targetColor',n,i));
+  $('targetColor').value=multi||fit?'0':'all';readColor();
+  $('fungi').replaceChildren();
+  if(profile){
+    $('view').value=state.view;
+    chart.fungi.forEach((a,i)=>{
+      const row=document.createElement('label'),box=document.createElement('input'),alias=document.createElement('input');
+      box.type='checkbox';box.checked=state.fungi[i];box.onchange=()=>{state.fungi[i]=box.checked;redraw()};
+      alias.type='text';alias.value=state.flabels[i];alias.setAttribute('aria-label',a.name+' 真菌图签');
+      alias.oninput=()=>{state.flabels[i]=alias.value;redraw()};
+      row.append(box,make('span',a.name),alias);$('fungi').append(row);
+    });
+  }
+  $('bin').replaceChildren();
+  if(chart.bins){
+    for(const width of Object.keys(chart.bins))optionAt('bin',width+' kcal/mol',width);
+    $('bin').value=state.bin;
+  }
+  $('title').value=state.title;
+  $('ref').replaceChildren();optionAt('ref','不做检验','none');
+  if(chart.ck)optionAt('ref','本组 CK（n = '+chart.ck.length+'）','ck');
+  if(tests)chart.rows.forEach((a,i)=>optionAt('ref',a.name+(chart.kind==='dose'?' '+chart.unit:''),i));
+  $('ref').value=state.ref;$('adjust').value=state.adjust;$('uncert').value=state.error;
+  for(const k of ['sign','values','legend','ns'])$(k).checked=state[k];
+  putText($('subject'),types[chart.kind]+'   '+chart.name);
+  putText($('source'),'数据来源　'+chart.source);
+  const items=$('items');items.replaceChildren();
+  if(!fit)chart.rows.forEach((a,i)=>{
+    const row=document.createElement('label'),box=document.createElement('input'),alias=document.createElement('input');
+    box.type='checkbox';box.checked=state.show[i];box.onchange=()=>{state.show[i]=box.checked;redraw()};
+    alias.type='text';alias.value=state.labels[i];alias.setAttribute('aria-label',a.name+' 图签');
+    alias.oninput=()=>{state.labels[i]=alias.value;redraw()};
+    const name=make('span',a.name);
+    if(chart.kind!=='dose')linkCard(name,identity(a));
+    row.append(box,name,alias);items.append(row);
+  });
+  redraw();
+}
+function displayP(v){return v==null?'—':v===0?'< 1e-300':v<.0001?v.toExponential(3):v.toPrecision(4)}
+function fontAvailable(family='Arial'){
+  const probe=document.createElement('canvas').getContext('2d');
+  const width=font=>{probe.font='20px '+font;return probe.measureText('WmQ013#Mn').width};
+  return width('"'+family+'", monospace')===width('"'+family+'", serif');
+}
+function info(){
+  const area=$('detail'),table=document.createElement('table');
+  const note=[],warning=[];
+  const add=(labels,head=false,omit=false)=>{
+    const tr=document.createElement('tr');if(omit)tr.className='omit';
+    labels.forEach(a=>tr.append(make(head?'th':'td',a)));table.append(tr);
+    return tr;
+  };
+  const t=chart.kind,ec=t==='ec50',fit=t==='fit';
+  $('equation').hidden=true;
+  putText($('statsTitle'),fit?'回归统计':ec?'EC50 和置信区间':'各项统计与检验');
+  if(isMulti(chart)){
+    const activeRows=chart.rows.map((r,i)=>({...r,index:i})).filter(r=>state.show[r.index]);
+    if(t==='profile'){
+      putText($('statsTitle'),'原始抑制率均值（%）');
+      const title=add(['真菌',...activeRows.map(r=>r.name)],true);
+      activeRows.forEach((r,i)=>linkCard(title.cells[i+1],identity(r)));
+      chart.fungi.forEach((f,j)=>add([f.name,...activeRows.map(r=>r.values[j]==null?'—':r.values[j].toFixed(2)+'%')],false,!state.fungi[j]));
+      note.push('按化合物名称对齐各真菌。折线按表中顺序连接不同类别。缺测不补零。');
+      if(activeRows.some(r=>r.values.some((x,i)=>state.fungi[i]&&x<0)))note.push('图中负抑制率按 0% 展示，表中保留原值。');
+    }else if(t==='esp'){
+      putText($('statsTitle'),'各区间表面积占比');
+      const {edges,series}=chart.bins[state.bin];
+      const title=add(['区间 (kcal/mol)',...activeRows.map(r=>r.name)],true);
+      activeRows.forEach((r,i)=>linkCard(title.cells[i+1],identity(r)));
+      edges.slice(1).forEach((e,i)=>add([edges[i]+' 至 '+e,...activeRows.map(r=>series[r.index].values[i].toFixed(4)+'%')]));
+      add(['合计',...activeRows.map(r=>series[r.index].values.reduce((a,b)=>a+b,0).toFixed(4)+'%')],true);
+      note.push('每个化合物使用各自的总表面积作分母。'+chart.profiles.map(p=>p.name+'  '+p.area_A2.toFixed(5)+' Å²').join('　'));
+      warning.push(...Object.values(chart.unavailable||{}));
+    }else{
+      putText($('statsTitle'),'系列统计 · '+chart.yTitle);
+      add(['数据系列','有效点数','最小值','最大值','均值'],true);
+      for(const r of activeRows){
+        let vmin=Infinity,vmax=-Infinity,sum=0,n=0;
+        for(const v of r.values)if(Number.isFinite(v)){vmin=Math.min(vmin,v);vmax=Math.max(vmax,v);sum+=v;n++;}
+        add([r.name,n,short(vmin),short(vmax),short(sum/n)]);
+      }
+      if(t==='rmsf')note.push('按链名、原残基号和插入码对齐。共 '+chart.x.length+' 个残基位置。链间及缺失位置断开。');
+      else note.push(state.window?'图中为 '+state.window+' ns 不重叠分段均值。下表概括原始数据，导出明细同时保留原始值和分段均值。':'横轴使用原时间点，保留波动，缺失位置不插值。');
+      if(chart.yTitle==='Hydrogen bonds'&&!state.window)note.push('显示逐帧整数氢键数。重叠处混色，无平滑。可在上方改选时间窗均值。');
+      if(t==='rmsd')note.push('BB fit 表示在蛋白主链拟合坐标系下计算配体偏移，self fit 仅反映配体内部构象变化。');
+    }
+    if(new Set(activeRows.map(r=>state.colors[r.index])).size<activeRows.length)warning.push('有系列使用了相同的颜色，可以单独调整。');
+  }else if(fit){
+    const f=chart.fit,sigmoid=f.method==='sigmoid';
+    const num=x=>nfmt(x,chart.digits);
+    add(['化合物','方法','观测数','EC50 ('+chart.unit+')','95% 置信区间 ('+chart.unit+')','R²',...(sigmoid?[]:['斜率','截距'])],true);
+    const result=add([chart.compound,sigmoid?'S 型 · 4PL':'直线',f.n,
+      f.ec50==null?'—':num(f.ec50),f.lower==null||f.upper==null?'—':num(f.lower)+' – '+num(f.upper),
+      r2Label(f.r2),...(sigmoid?[]:[short(f.slope),short(f.intercept)])]);
+    linkCard(result.cells[0],chart.compound);
+    if(!sigmoid){
+      $('equation').hidden=false;
+      putText($('equation'),linearEquation(f)+'　　X = log₁₀(浓度 / '+chart.unit+')，Y = 10 × 抑制率小数。图中纵坐标换算为百分数。');
+    }
+    note.push('回归使用全部有效观测。EC50 按绝对抑制率 50% 确定。仅在可估计且位于实测范围内时用橙点标示。');
+    if(sigmoid&&!chart.curvePoints?.length)warning.push('无法可靠绘制 S 型曲线，仅显示实测点。');
+    warning.push(...f.warnings);
+  }else{
+    if(ec){
+      add(['化合物','图签','EC50 ('+chart.unit+')','95% 下限','95% 上限','R²','来源'],true);
+      note.push('误差棒表示 95% 置信区间。单个 EC50 估计值及其区间不能用于独立样本 t 检验。');
+      if(chart.pending)warning.push('原表缺少浓度单位，请核对后再用于论文。');
+    }else{
+      add([t==='dose'?'浓度 ('+chart.unit+')':'处理','n','抑制率','± '+state.error.toUpperCase()+' (百分点)','原始 P','采用 P','标记或说明'],true);
+      if(state.ref!=='none'){
+        const base=state.ref==='ck'?'CK':chart.rows[+state.ref].name;
+        note.push('双侧独立样本 Student t 检验，假定等方差。以 '+base+' 为基准，比较'+(t==='dose'?'各次抑制率。':'各次实测读数。'));
+        if(state.adjust==='holm')note.push('Holm 校正使用整组有效比较。隐藏项目不影响 P 值。');
+        if(state.ref==='ck'&&chart.ck.length<2)warning.push('本组 CK 只有一个读数，无法做两样本检验。');
+      }else note.push('当前未做检验。可指定同组的一项作为比较基准。');
+      note.push('误差棒反映重复间变异。技术重复不能直接视作独立样本。');
+    }
+    for(const z of describe(chart,state)){
+      const entry=add(ec?[z.name,z.label,nfmt(z.mean,chart.digits),z.lower==null?'—':nfmt(z.lower,chart.digits),z.upper==null?'—':nfmt(z.upper,chart.digits),r2Label(z.r2),z.origin]:
+        [z.name,z.n,z.mean.toFixed(2)+'%',(z.upper-z.mean).toFixed(2),displayP(z.p),displayP(z.used),z.target?'基准':z.reason||z.code||'—'],false,!state.show[z.index]);
+      if(t!=='dose')linkCard(entry.cells[0],identity(z));
+      if(z.warning&&state.show[z.index])warning.push(z.name+' '+z.warning);
+    }
+  }
+  if(!isMulti(chart)&&!ec&&chart.rows.some(r=>r.mean<0))note.push('负抑制率只在图中显示为 0%，统计保留原值。');
+  if(chart.omitted)warning.push(...chart.omitted);
+  if(!fontAvailable())warning.push('当前系统可能缺少 Arial 字体。请在已安装 Arial 的设备上导出。');
+  const latin=state.fungusFace||state.flabels?.some((v,i)=>state.fungi[i]&&fungusFace(chart.naming?.entries[i],state.fungusMode,v));
+  putText($('styleInfo'),latin?'210 mm　 Arial + Times New Roman　 1 pt':'210 mm　 Arial　 1 pt');
+  if(latin&&!fontAvailable('Times New Roman'))warning.push('未检测到 Times New Roman，拉丁名将使用后备衬线字体。');
+  area.replaceChildren(table);
+  $('hint').className=warning.length?'warn':'';
+  putText($('hint'),[...new Set([...warning,...note])].join('\n'));
+}
+function redraw(){
+  hideCard();
+  putText($('error'),'');
+  $('vertical').setAttribute('aria-pressed',state.direction==='vertical');
+  $('horizontal').setAttribute('aria-pressed',state.direction==='horizontal');
+  putText($('count'),state.show.filter(Boolean).length+' / '+state.show.length);
+  $('sign').disabled=$('adjust').disabled=state.ref==='none';
+  $('ns').disabled=state.ref==='none'||!state.sign;
+  document.querySelectorAll('#items span').forEach((el,i)=>el.style.borderColor=state.colors[i]);
+  if(state.fungi)putText($('areaCount'),state.fungi.filter(Boolean).length+' / '+state.fungi.length);
+  info();
+  try{
+    last=drawFigure(chart,state,measure);xml=svg(last);
+    $('figure').innerHTML=structureMap.size?svg(last,true):xml;
+    if(structureMap.size){
+      $('figure').querySelectorAll('[data-row]').forEach(el=>{
+        if(chart.kind!=='dose')linkCard(el,identity(chart.rows[Number(el.dataset.row)]));
+      });
+      if(['fit','dose'].includes(chart.kind)&&state.title)linkCard($('figure').querySelector('[data-title-suffix]')||$('figure').querySelector('text'),chart.compound);
+    }
+    $('svg').disabled=$('png').disabled=false;
+  }catch(e){
+    last=null;xml='';
+    const p=make('div',e.message);p.className='empty';$('figure').replaceChildren(p);
+    $('svg').disabled=$('png').disabled=true;
+  }
+}
+$('group').onchange=setup;
+for(const id of ['values','sign','legend','ns'])$(id).onchange=()=>{state[id]=$(id).checked;redraw()};
+for(const id of ['ref','adjust','uncert'])$(id).onchange=()=>{state[id==='uncert'?'error':id]=$(id).value;redraw()};
+$('title').oninput=()=>{state.title=$('title').value.trim();redraw()};
+for(const name of ['vertical','horizontal'])$(name).onclick=()=>{state.direction=name;redraw()};
+for(const key of ['all','none','invert'])$(key).onclick=()=>{
+  state.show=state.show.map(x=>key==='invert'?!x:key==='all');
+  document.querySelectorAll('#items input[type=checkbox]').forEach((c,i)=>{c.checked=state.show[i]});redraw();
+};
+function save(blob,name){
+  const link=document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function filename(){const suffix=state.view?state.view+'-'+state.fungi.filter(Boolean).length:state.bin?state.bin+'kcal':isMulti(chart)?state.window?'mean-'+state.window+'ns':'lines':state.direction;return chart.id+(chart.kind==='fit'?'':'-'+suffix+'-'+state.show.filter(Boolean).length)}
+$('svg').onclick=()=>save(new Blob([xml],{type:'image/svg+xml;charset=utf-8'}),filename()+'.svg');
+$('tsv').onclick=()=>save(new Blob([statisticsTSV(chart,state)],{type:'text/tab-separated-values;charset=utf-8'}),filename()+'.tsv');
+$('png').onclick=async()=>{
+  const dpi=+$('dpi').value,name=filename();$('png').disabled=true;
+  try{
+    const canvas=paint(last,(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},dpi);
+    const raw=await new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(Error('PNG 导出失败，请减少项目或降低分辨率。')),'image/png'));
+    const bytes=pngDpi(new Uint8Array(await raw.arrayBuffer()),dpi);
+    save(new Blob([bytes],{type:'image/png'}),name+'.png');canvas.width=canvas.height=1;
+  } catch(e){putText($('error'),e.message)}finally{$('png').disabled=!last;}
+};
+setup();
+</script></body></html>
