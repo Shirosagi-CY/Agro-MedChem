@@ -1,10 +1,10 @@
 # Agro-MedChem
 
-Research workbench and agent skill for agrochemical and medicinal chemistry
+Research workbench and agent skill for agrochemical and medicinal chemistry. Licensed under [AGPL-3.0-only](LICENSE).
 
 面向农药化学与药物化学课题组的本地桌面工作台与 Agent Skill。学生在各自课题中录入数据、核对统计结果、登记化合物并归档图表。教师可查阅进展与已提交的资料。
 
-**版本 2.2**　[师生操作手册 PDF](docs/Agro-MedChem-2.2-Manual-zh.pdf) · [安装环境](agro-medchem/references/setup-runtime.md) · [本版变化](CHANGELOG.md) · [Skill 入口](agro-medchem/SKILL.md)
+**v2.2.0**　[版本下载](https://github.com/Shirosagi-CY/Agro-MedChem/releases) · [师生操作手册 PDF](docs/Agro-MedChem-2.2-Manual-zh.pdf) · [安装环境](agro-medchem/references/setup-runtime.md) · [本版变化](CHANGELOG.md) · [Skill 入口](agro-medchem/SKILL.md)
 
 ![演示课题中的原始直径、按编号分组和拟合预览](screens/sigmoid.png)
 
@@ -41,4 +41,15 @@ python -B -X utf8 agro-medchem/scripts/lab/setup_runtime.py --launch
 - `screens/` 和 `examples/` 包含演示界面、空表与模拟数据。示例读数和名称仅用于试操作。工作台内支持拟合预览，完整绘图设置另有离线图页。
 - 当前发布版在 Windows 做了桌面和打包测试。Linux 与 WSL 有适配入口，尚未完成本版原生端到端验证。安装包不含 Python、Node.js、字体、宿主账号及第三方科学程序。外部程序需按相应条款自行准备。
 - 工作库默认位于 `~/AgroMedChem-Lab`。请勿将工作库、真实实验记录、课题对话、备份、密钥、模型配置或计算结果提交到仓库。使用宿主模型前请核对其数据处理范围。
-- 当前版本未指定开源许可证。公开发布前请由权利人确认代码、模板和示例的授权范围。
+
+## 开源许可
+
+Copyright © 2026 Agro MedChem contributors
+
+除另有说明外，本项目的原创内容（包括工作台、Skill 和配套脚本）采用 **GNU Affero General Public License 第 3 版**（`AGPL-3.0-only`）。许可全文见 [LICENSE](LICENSE)。程序按现状提供，不附带担保。
+
+- 可以按许可使用、修改和再分发。分发时请保留版权及许可声明，并按许可要求提供对应源码。
+- 如果修改后的程序支持通过网络与用户交互，请按第 13 条向这些用户显著提供免费获取相应版本源码的途径。
+- 许可适用于项目本身。使用者录入的实验数据、课题对话和计算结果不会仅因使用本软件而自动公开或按本许可授权。
+
+[源码仓库](https://github.com/Shirosagi-CY/Agro-MedChem) · [版本标签](https://github.com/Shirosagi-CY/Agro-MedChem/tags) · [第三方软件说明](THIRD_PARTY_NOTICES.md)
